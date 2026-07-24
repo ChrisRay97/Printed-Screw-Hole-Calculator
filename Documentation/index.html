@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FDM Screw Hole Calculator</title>
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --paper:        #E4E5E1;
+  --paper-card:   #F2F2EF;
+  --grid-fine:    #D6D7D1;
+  --grid-major:   #C3C5BD;
+  --ink:          #1E211F;
+  --ink-mid:      #5A5F5A;
+  --ink-light:    #8A8F88;
+  --rule:         #B4B7AF;
+  --rule-hair:    #CDCFC8;
+  --dye:          #1B4965;   /* layout dye blue - primary action / dimensions */
+  --dye-soft:     #DCE6ED;
+  --amber:        #96631A;   /* caution */
+  --amber-soft:   #F0E4CC;
+  --red:          #9B2F26;   /* red-line warning */
+  --red-soft:     #F2DCD9;
+  --slate:        #383D3B;   /* simulation band */
+
+  --mono: ui-monospace, "SF Mono", "DejaVu Sans Mono", "Liberation Mono", Consolas, monospace;
+  --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  font-size:13px;
+  line-height:1.45;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size: 8px 8px, 8px 8px, 40px 40px, 40px 40px;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  padding:0 0 60px;
+}
+
+/* ============================================================
+   TITLE BLOCK / TOOLBAR
+   ============================================================ */
+.titleblock{
+  display:flex;align-items:stretch;
+  background:var(--paper-card);
+  border-bottom:2px solid var(--ink);
+  border-top:1px solid var(--rule);
+  position:sticky;top:0;z-index:20;
+}
+.tb-ident{
+  padding:10px 18px;border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;justify-content:center;min-width:290px;
+}
+.tb-ident h1{
+  margin:0;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+}
+.tb-ident .sub{
+  font-family:var(--mono);font-size:10px;color:var(--ink-mid);
+  letter-spacing:.06em;margin-top:2px;
+}
+.tb-meta{
+  display:flex;align-items:center;gap:0;border-right:1px solid var(--rule);
+}
+.tb-cell{
+  padding:8px 14px;border-right:1px solid var(--rule-hair);height:100%;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.tb-cell:last-child{border-right:none;}
+.tb-cell label{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-light);display:block;
+}
+.tb-cell .val{font-family:var(--mono);font-size:12px;color:var(--ink);}
+.tb-actions{
+  margin-left:auto;display:flex;align-items:center;gap:6px;padding:0 14px;
+}
+
+/* ============================================================
+   BUTTONS / CONTROLS
+   ============================================================ */
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;}
+.btn{
+  background:var(--paper);border:1px solid var(--rule);border-radius:2px;
+  padding:6px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+  text-transform:uppercase;transition:background .12s,border-color .12s;
+}
+.btn:hover{background:#fff;border-color:var(--ink-mid);}
+.btn:focus-visible{outline:2px solid var(--dye);outline-offset:1px;}
+.btn-primary{background:var(--dye);border-color:var(--dye);color:#fff;}
+.btn-primary:hover{background:#15384d;border-color:#15384d;}
+.btn .ic{margin-right:6px;opacity:.65;}
+
+.seg{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:var(--paper);}
+.seg button{
+  flex:1;background:transparent;border:none;padding:6px 8px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-mid);border-right:1px solid var(--rule-hair);
+}
+.seg button:last-child{border-right:none;}
+.seg button[aria-pressed="true"]{background:var(--dye);color:#fff;}
+.seg button:focus-visible{outline:2px solid var(--dye);outline-offset:-2px;}
+
+input[type=text],input[type=number],select{
+  width:100%;background:#fff;border:1px solid var(--rule);border-radius:2px;
+  padding:6px 8px;font-family:var(--mono);font-size:12px;color:var(--ink);
+}
+input:focus,select:focus{outline:2px solid var(--dye);outline-offset:-1px;border-color:var(--dye);}
+select{cursor:pointer;}
+
+.field{margin-bottom:12px;}
+.field > label{
+  display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-mid);margin-bottom:4px;
+}
+.field .hint{font-size:10.5px;color:var(--ink-light);margin-top:4px;line-height:1.35;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.suffixed{position:relative;}
+.suffixed .unit{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  font-family:var(--mono);font-size:10px;color:var(--ink-light);pointer-events:none;
+}
+.suffixed input{padding-right:34px;}
+
+/* ============================================================
+   PANELS  — drafting corner ticks are the signature detail
+   ============================================================ */
+.sheet{max-width:1500px;margin:0 auto;padding:18px 18px 0;}
+
+.band{margin-bottom:18px;}
+.band-head{
+  display:flex;align-items:baseline;gap:12px;
+  border-bottom:2px solid var(--ink);padding:0 2px 5px;margin-bottom:12px;
+}
+.band-head .num{
+  font-family:var(--mono);font-size:10px;color:#fff;background:var(--ink);
+  padding:2px 6px;letter-spacing:.1em;
+}
+.band-head h2{
+  margin:0;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+}
+.band-head .desc{font-size:11px;color:var(--ink-mid);margin-left:auto;}
+
+.band-sim .band-head{border-bottom-color:var(--slate);}
+.band-sim .band-head .num{background:var(--slate);}
+
+.grid-3{display:grid;grid-template-columns:300px minmax(360px,1fr) 300px;gap:14px;align-items:start;}
+.grid-sim{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start;}
+
+.panel{
+  background:var(--paper-card);border:1px solid var(--rule);border-radius:2px;
+  position:relative;padding:12px 14px 14px;
+}
+/* corner registration ticks */
+.panel::before,.panel::after{
+  content:"";position:absolute;width:9px;height:9px;pointer-events:none;
+  border-color:var(--ink-light);
+}
+.panel::before{top:4px;left:4px;border-left:1px solid;border-top:1px solid;}
+.panel::after{bottom:4px;right:4px;border-right:1px solid;border-bottom:1px solid;}
+
+.panel-head{
+  font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-mid);border-bottom:1px solid var(--rule-hair);
+  padding-bottom:6px;margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.panel-head .tag{margin-left:auto;font-size:9px;color:var(--ink-light);}
+
+/* ============================================================
+   SPEC READOUT TABLE
+   ============================================================ */
+.spec{width:100%;border-collapse:collapse;font-family:var(--mono);}
+.spec tr{border-bottom:1px solid var(--rule-hair);}
+.spec tr:last-child{border-bottom:none;}
+.spec td{padding:5px 0;font-size:11.5px;vertical-align:baseline;}
+.spec td.k{color:var(--ink-mid);letter-spacing:.02em;}
+.spec td.v{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.spec td.v .u{font-size:10px;color:var(--ink-light);margin-left:3px;}
+.spec tr.emph td.v{font-weight:700;color:var(--dye);}
+.spec tr.emph td.k{color:var(--ink);}
+.spec-sub{
+  font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-light);padding-top:12px !important;padding-bottom:3px !important;
+}
+
+/* ============================================================
+   DRAWING
+   ============================================================ */
+.drawing{
+  background:#FBFBF9;border:1px solid var(--rule-hair);border-radius:2px;
+  padding:4px;margin-bottom:10px;
+}
+.drawing svg{display:block;width:100%;height:auto;}
+.view-tabs{display:flex;gap:0;margin-bottom:10px;}
+
+/* ============================================================
+   SLIDER
+   ============================================================ */
+.slider-wrap{position:relative;padding-top:2px;}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;background:transparent;margin:6px 0 2px;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;background:linear-gradient(90deg,var(--dye) 0 50%,var(--red) 50% 100%);
+  border:1px solid var(--rule);border-radius:1px;
+}
+input[type=range]::-moz-range-track{
+  height:4px;background:linear-gradient(90deg,var(--dye) 0 50%,var(--red) 50% 100%);
+  border:1px solid var(--rule);border-radius:1px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:11px;height:19px;background:var(--paper-card);
+  border:1.5px solid var(--ink);border-radius:1px;margin-top:-9px;cursor:grab;
+}
+input[type=range]::-moz-range-thumb{
+  width:11px;height:19px;background:var(--paper-card);
+  border:1.5px solid var(--ink);border-radius:1px;cursor:grab;
+}
+input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;}
+.slider-scale{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:9px;color:var(--ink-light);letter-spacing:.05em;
+}
+.slider-readout{
+  display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;
+}
+.slider-readout .big{font-family:var(--mono);font-size:19px;font-weight:700;}
+.slider-readout .big .pc{font-size:12px;font-weight:400;color:var(--ink-light);}
+.mfr-mark{
+  position:absolute;top:8px;width:1px;height:22px;background:var(--ink);
+}
+.mfr-mark span{
+  position:absolute;top:23px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;color:var(--ink-mid);
+}
+
+/* ============================================================
+   MESSAGES
+   ============================================================ */
+.msg{
+  display:flex;gap:8px;padding:7px 9px;border-radius:2px;font-size:11px;
+  line-height:1.4;margin-bottom:8px;border-left:3px solid;
+}
+.msg .lbl{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+  flex-shrink:0;padding-top:1px;
+}
+.msg-red{background:var(--red-soft);border-color:var(--red);color:#5E1C16;}
+.msg-amber{background:var(--amber-soft);border-color:var(--amber);color:#5C3D0D;}
+.msg-info{background:var(--dye-soft);border-color:var(--dye);color:#12303F;}
+.msg[hidden]{display:none;}
+
+/* ============================================================
+   SIMULATION BAND
+   ============================================================ */
+.panel-sim{background:#EDEEEA;}
+.panel-sim .panel-head{color:var(--slate);}
+.locked{
+  border:1px dashed var(--rule);border-radius:2px;padding:26px 18px;text-align:center;
+  color:var(--ink-mid);
+}
+.locked .big{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink);margin-bottom:5px;
+}
+.locked p{margin:0;font-size:11.5px;max-width:340px;margin-inline:auto;}
+
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.result{
+  background:#FBFBF9;border:1px solid var(--rule-hair);border-radius:2px;padding:10px 11px;
+}
+.result .rk{
+  font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-mid);margin-bottom:5px;
+}
+.result .rv{
+  font-family:var(--mono);font-size:22px;font-weight:700;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--slate);
+}
+.result .rv .u{font-size:11px;font-weight:400;color:var(--ink-light);margin-left:3px;}
+.result .rn{font-size:10.5px;color:var(--ink-light);margin-top:6px;line-height:1.35;}
+.result.pri .rv{color:var(--dye);}
+
+/* ============================================================
+   FOOTER NOTES
+   ============================================================ */
+.notes{
+  max-width:1500px;margin:0 auto;padding:2px 18px 0;
+}
+.notes-inner{
+  background:var(--paper-card);border:1px solid var(--rule);border-radius:2px;padding:11px 14px;
+}
+.notes h3{
+  margin:0 0 7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-mid);font-weight:400;
+}
+.notes ol{margin:0;padding-left:20px;columns:2;column-gap:28px;}
+.notes li{font-size:10.5px;color:var(--ink-mid);margin-bottom:5px;line-height:1.4;break-inside:avoid;}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1180px){
+  .grid-3,.grid-sim{grid-template-columns:1fr 1fr;}
+  .grid-3 .col-draw{grid-column:1/-1;order:-1;}
+}
+@media (max-width:760px){
+  .grid-3,.grid-sim{grid-template-columns:1fr;}
+  .grid-3 .col-draw{order:0;}
+  .results{grid-template-columns:1fr;}
+  .notes ol{columns:1;}
+  .titleblock{flex-wrap:wrap;}
+  .tb-actions{margin-left:0;width:100%;border-top:1px solid var(--rule);padding:8px 14px;}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;}}
+
+@media print{
+  body{background:#fff;padding:0;}
+  .titleblock{position:static;}
+  .tb-actions{display:none;}
+  .panel,.result,.drawing{break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE BLOCK ============ -->
+<header class="titleblock">
+  <div class="tb-ident">
+    <h1>Screw Hole Calculator</h1>
+    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.1</div>
+  </div>
+  <div class="tb-meta">
+    <div class="tb-cell"><label>Session</label><div class="val">untitled</div></div>
+    <div class="tb-cell"><label>Shear table</label><div class="val">v1.0 · 2026-07-23</div></div>
+    <div class="tb-cell"><label>Display units</label>
+      <div class="seg" style="margin-top:2px" role="group" aria-label="Display units">
+        <button aria-pressed="true">mm</button><button aria-pressed="false">inch</button>
+      </div>
+    </div>
+  </div>
+  <div class="tb-actions">
+    <button class="btn"><span class="ic">⌂</span>New</button>
+    <button class="btn"><span class="ic">↥</span>Open file</button>
+    <button class="btn"><span class="ic">↧</span>Save file</button>
+    <button class="btn"><span class="ic">⛓</span>Copy link</button>
+    <button class="btn btn-primary"><span class="ic">⎙</span>Print / PDF</button>
+  </div>
+</header>
+
+<main class="sheet">
+
+<!-- ============================================================
+     BAND 1 — PHYSICAL DESIGN
+     ============================================================ -->
+<section class="band">
+  <div class="band-head">
+    <span class="num">01</span>
+    <h2>Physical design</h2>
+    <span class="desc">Screw, fit, and printer compensation → hole geometry</span>
+  </div>
+
+  <div class="grid-3">
+
+    <!-- ---- COL 1: SCREW + PARAMETERS ---- -->
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="panel-head">Fastener <span class="tag">catalogue</span></div>
+
+        <div class="field">
+          <label>Screw type</label>
+          <div class="seg" role="group" aria-label="Screw type" style="flex-wrap:wrap">
+            <button aria-pressed="false">Machine</button>
+            <button aria-pressed="true">Forming</button>
+          </div>
+          <div class="seg" style="margin-top:-1px" role="group">
+            <button aria-pressed="false">Wood</button>
+            <button aria-pressed="false">Custom</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Catalogue units</label>
+          <div class="seg" role="group" aria-label="Catalogue units">
+            <button aria-pressed="true">Metric</button><button aria-pressed="false">English</button>
+          </div>
+          <div class="hint">Affects the size list only. Results follow the display units in the title block.</div>
+        </div>
+
+        <div class="field">
+          <label>Size</label>
+          <select>
+            <option>M3 × 0.50 — Delta PT type</option>
+            <option>M2.5 × 0.45 — Delta PT type</option>
+            <option>M4 × 0.70 — Delta PT type</option>
+            <option>M5 × 0.80 — Delta PT type</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label>Thread action</label>
+          <div class="seg" role="group" aria-label="Thread action">
+            <button aria-pressed="false">Cutting</button><button aria-pressed="true">Forming</button>
+          </div>
+          <div class="hint">Set from the catalogue. Override if your screw behaves differently.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">Fit</div>
+
+        <div class="field">
+          <label for="pct">Thread engagement</label>
+          <div class="slider-readout">
+            <span class="big" id="pctval">75<span class="pc">%</span></span>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--ink-light)">of max displacement</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="pct" min="50" max="100" value="75" step="1">
+            <div class="mfr-mark" style="left:64%"><span>MFR 82%</span></div>
+          </div>
+          <div class="slider-scale" style="margin-top:20px"><span>50</span><span>75</span><span>100</span></div>
+        </div>
+
+        <div class="msg msg-red" id="pctwarn" hidden>
+          <span class="lbl">Red</span>
+          <span>Above 75% the driving torque climbs steeply for almost no added strength. Expect blowout on thin bosses.</span>
+        </div>
+
+        <div class="field" style="margin-bottom:0">
+          <label for="idc">Printer hole compensation</label>
+          <div class="suffixed">
+            <input type="number" id="idc" value="0.00" step="0.01"><span class="unit">mm</span>
+          </div>
+          <div class="hint">Measure a printed hole, enter the difference. Positive enlarges the recommended diameter.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- COL 2: DRAWING ---- -->
+    <div class="col-draw">
+      <div class="panel">
+        <div class="panel-head">Hole geometry <span class="tag">not to scale</span></div>
+
+        <div class="field">
+          <label>Hole style</label>
+          <div class="seg" role="group" aria-label="Hole style" id="styleseg">
+            <button aria-pressed="true" data-style="relief">Three reliefs</button>
+            <button aria-pressed="false" data-style="plain">Plain round</button>
+          </div>
+        </div>
+
+        <div class="drawing">
+          <svg viewBox="0 0 620 300" role="img" aria-label="Section view and plan view of the recommended hole">
+            <defs>
+              <marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 z" fill="#1B4965"/>
+              </marker>
+              <marker id="arS" markerWidth="7" markerHeight="7" refX="1" refY="3.5" orient="auto">
+                <path d="M7,0 L0,3.5 L7,7 z" fill="#1B4965"/>
+              </marker>
+              <pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#B4B7AF" stroke-width="1.1"/>
+              </pattern>
+            </defs>
+
+            <!-- ============ SECTION VIEW ============ -->
+            <g>
+              <text x="20" y="20" font-family="ui-monospace,monospace" font-size="10"
+                    letter-spacing="1.4" fill="#8A8F88">SECTION A—A</text>
+
+              <!-- part body with cut hatch -->
+              <path d="M60,38 H300 V232 H60 Z" fill="url(#hatch)" stroke="none"/>
+              <!-- hole void knocked out (drawn as paper over hatch) -->
+              <path d="M148,38
+                       L160,50
+                       L160,74
+                       L172,110
+                       L172,196
+                       L180,214
+                       L180,214
+                       L212,214
+                       L220,196
+                       L220,110
+                       L232,74
+                       L232,50
+                       L244,38 Z"
+                    fill="#FBFBF9" stroke="none"/>
+              <!-- part outline -->
+              <path d="M60,38 H148" fill="none" stroke="#1E211F" stroke-width="1.6"/>
+              <path d="M244,38 H300" fill="none" stroke="#1E211F" stroke-width="1.6"/>
+              <path d="M60,38 V232 H300 V38" fill="none" stroke="#1E211F" stroke-width="1.6"/>
+              <!-- hole profile -->
+              <path d="M148,38 L160,50 L160,74 L172,110 L172,196 L196,214 L220,196 L220,110 L232,74 L232,50 L244,38"
+                    fill="none" stroke="#1E211F" stroke-width="1.6" stroke-linejoin="round"/>
+              <!-- centreline -->
+              <path d="M196,26 V246" stroke="#1B4965" stroke-width=".9"
+                    stroke-dasharray="14 3 3 3" opacity=".85"/>
+
+              <!-- feature callouts -->
+              <g font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" letter-spacing=".4">
+                <path d="M244,44 L286,30" stroke="#8A8F88" stroke-width=".8"/>
+                <text x="290" y="29">45° chamfer</text>
+                <path d="M232,62 L286,52" stroke="#8A8F88" stroke-width=".8"/>
+                <text x="290" y="52">lead-in, 3 × pitch</text>
+                <path d="M220,150 L286,150" stroke="#8A8F88" stroke-width=".8"/>
+                <text x="290" y="147">bore Ø D</text>
+                <text x="290" y="158" fill="#8A8F88">relief slot floor shown dashed</text>
+                <path d="M210,205 L286,196" stroke="#8A8F88" stroke-width=".8"/>
+                <text x="290" y="195">conical base</text>
+              </g>
+
+              <!-- relief slot floor, dashed -->
+              <g class="reliefonly">
+                <path d="M164,110 V196" stroke="#9B2F26" stroke-width="1" stroke-dasharray="4 3"/>
+                <path d="M228,110 V196" stroke="#9B2F26" stroke-width="1" stroke-dasharray="4 3"/>
+              </g>
+
+              <!-- engagement dimension -->
+              <g stroke="#1B4965" stroke-width=".9" fill="none">
+                <path d="M110,38 V214" marker-start="url(#arS)" marker-end="url(#ar)"/>
+                <path d="M104,38 H148" stroke-width=".7"/>
+                <path d="M104,214 H180" stroke-width=".7"/>
+              </g>
+              <text x="104" y="130" font-family="ui-monospace,monospace" font-size="9.5"
+                    fill="#1B4965" text-anchor="end">L</text>
+
+              <!-- wall dimension -->
+              <g stroke="#1B4965" stroke-width=".9" fill="none">
+                <path d="M60,252 H164" marker-start="url(#arS)" marker-end="url(#ar)"/>
+              </g>
+              <text x="112" y="266" font-family="ui-monospace,monospace" font-size="9.5"
+                    fill="#1B4965" text-anchor="middle">wall t</text>
+            </g>
+
+            <!-- ============ PLAN VIEW ============ -->
+            <g transform="translate(430,150)">
+              <text x="-60" y="-130" font-family="ui-monospace,monospace" font-size="10"
+                    letter-spacing="1.4" fill="#8A8F88">PLAN</text>
+
+              <!-- material field -->
+              <circle cx="0" cy="0" r="104" fill="url(#hatch)" opacity=".55"/>
+              <circle cx="0" cy="0" r="104" fill="none" stroke="#CDCFC8" stroke-width="1"/>
+
+              <!-- major dia reference -->
+              <circle cx="0" cy="0" r="72" fill="none" stroke="#8A8F88"
+                      stroke-width=".9" stroke-dasharray="5 4"/>
+
+              <!-- bore -->
+              <circle cx="0" cy="0" r="60" fill="#FBFBF9" stroke="#1E211F" stroke-width="1.6"/>
+
+              <!-- three reliefs at 120 deg -->
+              <g class="reliefonly" fill="#FBFBF9" stroke="#1E211F" stroke-width="1.5">
+                <rect x="-11" y="-88" width="22" height="34" rx="1"/>
+                <rect x="-11" y="-88" width="22" height="34" rx="1" transform="rotate(120)"/>
+                <rect x="-11" y="-88" width="22" height="34" rx="1" transform="rotate(240)"/>
+              </g>
+              <g class="reliefonly" stroke="#FBFBF9" stroke-width="2.6">
+                <path d="M-11,-59 H11"/>
+                <path d="M-11,-59 H11" transform="rotate(120)"/>
+                <path d="M-11,-59 H11" transform="rotate(240)"/>
+              </g>
+
+              <!-- centre marks -->
+              <path d="M-118,0 H118 M0,-118 V118" stroke="#1B4965" stroke-width=".9"
+                    stroke-dasharray="14 3 3 3" opacity=".85"/>
+
+              <!-- 120 deg callout -->
+              <text x="46" y="46" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">3 × 120°</text>
+
+              <!-- bore dim -->
+              <g stroke="#1B4965" stroke-width=".9" fill="none">
+                <path d="M-60,128 H60" marker-start="url(#arS)" marker-end="url(#ar)"/>
+                <path d="M-60,64 V132" stroke-width=".6"/>
+                <path d="M60,64 V132" stroke-width=".6"/>
+              </g>
+              <text x="0" y="144" font-family="ui-monospace,monospace" font-size="9.5"
+                    fill="#1B4965" text-anchor="middle">Ø 2.554</text>
+
+              <!-- slot width leader -->
+              <g class="reliefonly">
+                <path d="M11,-78 L74,-100" stroke="#8A8F88" stroke-width=".8" fill="none"/>
+                <text x="78" y="-100" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">slot 0.73 w</text>
+                <path d="M0,-88 L74,-112" stroke="#8A8F88" stroke-width=".8" fill="none"/>
+                <text x="78" y="-112" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">0.56 deep</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="msg msg-info">
+          <span class="lbl">Note</span>
+          <span>Place your print seam inside a relief slot — paint the seam or set seam alignment in your slicer. It will not land there on its own.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- COL 3: OUTPUT ---- -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">Recommended geometry <span class="tag">mm</span></div>
+        <table class="spec">
+          <tr class="emph"><td class="k">Hole diameter</td><td class="v">2.554<span class="u">mm</span></td></tr>
+          <tr><td class="k">Radial thread depth</td><td class="v">0.300<span class="u">mm</span></td></tr>
+          <tr><td class="k">Chamfer diameter</td><td class="v">3.125<span class="u">mm</span></td></tr>
+          <tr><td class="k">Lead-in length</td><td class="v">1.500<span class="u">mm</span></td></tr>
+
+          <tr><td class="k spec-sub" colspan="2">Relief slots — 3 × 120°</td></tr>
+          <tr><td class="k">Slot width</td><td class="v">0.727<span class="u">mm</span></td></tr>
+          <tr><td class="k">Slot radial depth</td><td class="v">0.558<span class="u">mm</span></td></tr>
+          <tr><td class="k">Circumference removed</td><td class="v">23.1<span class="u">%</span></td></tr>
+
+          <tr><td class="k spec-sub" colspan="2">Wall around hole</td></tr>
+          <tr class="emph"><td class="k">Minimum wall</td><td class="v">0.958<span class="u">mm</span></td></tr>
+          <tr><td class="k">Measured from</td><td class="v" style="font-size:11px">slot floor</td></tr>
+
+          <tr><td class="k spec-sub" colspan="2">Fastener reference</td></tr>
+          <tr><td class="k">Major Ø</td><td class="v">3.000<span class="u">mm</span></td></tr>
+          <tr><td class="k">Root Ø</td><td class="v">2.387<span class="u">mm</span></td></tr>
+          <tr><td class="k">Pitch</td><td class="v">0.500<span class="u">mm</span></td></tr>
+          <tr><td class="k">Form factor</td><td class="v">0.38</td></tr>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     BAND 2 — STRENGTH ESTIMATE
+     ============================================================ -->
+<section class="band band-sim">
+  <div class="band-head">
+    <span class="num">02</span>
+    <h2>Strength estimate</h2>
+    <span class="desc">Optional · ballpark only · single insertion · 22 °C / 70 °F</span>
+  </div>
+
+  <div class="grid-sim">
+
+    <!-- ---- COL 1: INPUTS ---- -->
+    <div class="panel panel-sim">
+      <div class="panel-head">Load case</div>
+
+      <div class="field">
+        <label>Print material</label>
+        <select>
+          <option>PLA</option><option>PETG</option><option>ABS</option>
+          <option>ASA</option><option>Nylon (PA6)</option><option>PC</option>
+          <option>Custom…</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="le">Thread depth</label>
+        <div class="suffixed"><input type="number" id="le" value="6.00" step="0.05"><span class="unit">mm</span></div>
+        <div class="hint">From the top face down, including the chamfer and lead-in.</div>
+      </div>
+
+      <div class="field">
+        <label>Load duration</label>
+        <div class="seg" role="group" aria-label="Load duration">
+          <button aria-pressed="true">Short-term</button><button aria-pressed="false">Sustained</button>
+        </div>
+        <div class="hint">Sustained applies a creep derate. Plastic joints shed a large share of preload in the first day.</div>
+      </div>
+
+      <div class="field" style="margin-bottom:0">
+        <label for="sf">Safety factor</label>
+        <input type="number" id="sf" placeholder="required" step="0.5" min="1">
+        <div class="hint">Nothing is calculated until you set this.</div>
+      </div>
+    </div>
+
+    <!-- ---- COL 2: RESULTS ---- -->
+    <div class="panel panel-sim">
+      <div class="panel-head">Capacity <span class="tag" id="captag">awaiting safety factor</span></div>
+
+      <div class="locked" id="lockedstate">
+        <div class="big">No safety factor set</div>
+        <p>Enter a safety factor to estimate pull-out force, stripping torque, and the wall thickness needed to match the threads.</p>
+      </div>
+
+      <div id="resultstate" hidden>
+        <div class="results" style="margin-bottom:10px">
+          <div class="result pri">
+            <div class="rk">Pull-out force</div>
+            <div class="rv">214<span class="u">N</span></div>
+            <div class="rn">Allowable, safety factor applied</div>
+          </div>
+          <div class="result">
+            <div class="rk">Stripping torque</div>
+            <div class="rv">0.32<span class="u">N·m</span></div>
+            <div class="rn">Threads tear out above this</div>
+          </div>
+          <div class="result">
+            <div class="rk">Driving torque</div>
+            <div class="rv">0.11<span class="u">N·m</span></div>
+            <div class="rn">Estimate only, ±50%</div>
+          </div>
+        </div>
+        <div class="results">
+          <div class="result">
+            <div class="rk">Torque ratio</div>
+            <div class="rv">2.9<span class="u">: 1</span></div>
+            <div class="rn">Target 2.5 : 1 or better</div>
+          </div>
+          <div class="result">
+            <div class="rk">Install torque</div>
+            <div class="rv">0.16<span class="u">N·m</span></div>
+            <div class="rn">Recommended driver setting</div>
+          </div>
+          <div class="result">
+            <div class="rk">Engaged area</div>
+            <div class="rv">18.8<span class="u">mm²</span></div>
+            <div class="rn">Relief slots deducted</div>
+          </div>
+        </div>
+
+        <div class="msg msg-amber" style="margin:12px 0 0">
+          <span class="lbl">Check</span>
+          <span>Thread depth is 2.0 × major diameter. Engagement beyond 3 × gains little — the screw becomes the weak link first.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---- COL 3: WALL ---- -->
+    <div class="panel panel-sim">
+      <div class="panel-head">Wall thickness</div>
+      <table class="spec">
+        <tr class="emph"><td class="k">Geometric minimum</td><td class="v">0.958<span class="u">mm</span></td></tr>
+        <tr><td class="k">Slot floor depth</td><td class="v">0.558<span class="u">mm</span></td></tr>
+        <tr><td class="k">Manufacturing min</td><td class="v">0.400<span class="u">mm</span></td></tr>
+        <tr><td class="k spec-sub" colspan="2">Strength matched</td></tr>
+        <tr class="emph"><td class="k">Required wall</td><td class="v" style="color:var(--ink-light)">—</td></tr>
+        <tr><td class="k">Shear strength used</td><td class="v" style="color:var(--ink-light)">—</td></tr>
+      </table>
+      <div class="msg msg-info" style="margin:12px 0 0">
+        <span class="lbl">How</span>
+        <span>Wall is measured from the relief slot floor, not the thread crest. The slot is the deeper cut, so it sets the boundary.</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<!-- ============ NOTES ============ -->
+<div class="notes">
+  <div class="notes-inner">
+    <h3>Notes</h3>
+    <ol>
+      <li>All values assume 22 °C / 70 °F. No temperature derating is applied — most FDM plastics lose strength well below boiling.</li>
+      <li>Forces are for a single insertion. Plastic threads degrade every time the screw is removed and refitted.</li>
+      <li>Estimates only. This does not replace physical testing of your part in your material on your printer.</li>
+      <li>Screw strength is not evaluated. At long engagements the fastener, not the plastic, is usually the limit.</li>
+      <li>Geometry covers the threaded part only. Clearance holes and head recesses in the mating part are not calculated.</li>
+      <li>Shear data version and the exact values used are saved with the session file.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+/* UI state only — no calculation wired in yet. */
+
+// Segmented controls
+document.querySelectorAll('.seg').forEach(function(seg){
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+    b.setAttribute('aria-pressed','true');
+    if(seg.id === 'styleseg'){
+      var show = b.dataset.style === 'relief';
+      document.querySelectorAll('.reliefonly').forEach(function(g){ g.style.display = show ? '' : 'none'; });
+    }
+  });
+});
+
+// Thread engagement slider
+var pct = document.getElementById('pct');
+var pctval = document.getElementById('pctval');
+var pctwarn = document.getElementById('pctwarn');
+function syncPct(){
+  pctval.innerHTML = pct.value + '<span class="pc">%</span>';
+  pctwarn.hidden = Number(pct.value) <= 75;
+}
+pct.addEventListener('input', syncPct);
+syncPct();
+
+// Safety factor gates the results
+var sf = document.getElementById('sf');
+sf.addEventListener('input', function(){
+  var on = sf.value !== '' && Number(sf.value) > 0;
+  document.getElementById('lockedstate').hidden = on;
+  document.getElementById('resultstate').hidden = !on;
+  document.getElementById('captag').textContent = on ? 'safety factor ' + sf.value : 'awaiting safety factor';
+});
+</script>
+</body>
+</html>
