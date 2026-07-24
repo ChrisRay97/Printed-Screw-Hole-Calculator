@@ -379,14 +379,12 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 
         <div class="field">
           <label>Screw type</label>
-          <div class="seg" role="group" aria-label="Screw type" style="flex-wrap:wrap">
-            <button aria-pressed="false">Machine</button>
-            <button aria-pressed="true">Forming</button>
-          </div>
-          <div class="seg" style="margin-top:-1px" role="group">
-            <button aria-pressed="false">Wood</button>
-            <button aria-pressed="false">Custom</button>
-          </div>
+          <select id="screwType">
+            <option value="machine">Machine</option>
+            <option value="forming" selected>Forming</option>
+            <option value="wood">Wood</option>
+            <option value="custom">Custom</option>
+          </select>
         </div>
 
         <div class="field">
