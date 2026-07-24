@@ -120,11 +120,15 @@ input:focus,select:focus{outline:2px solid var(--dye);outline-offset:-1px;border
 select{cursor:pointer;}
 
 .field{margin-bottom:12px;}
-.field > label{
+.field label{
   display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;
   text-transform:uppercase;color:var(--ink-mid);margin-bottom:4px;
 }
 .field .hint{font-size:10.5px;color:var(--ink-light);margin-top:4px;line-height:1.35;}
+.field-inline{display:flex;align-items:center;gap:10px;}
+.field-inline label{margin-bottom:0;white-space:nowrap;flex:0 0 auto;}
+.field-inline select{width:auto;flex:1;min-width:0;text-overflow:ellipsis;}
+.field-inline .seg{flex:1;}
 .field > label .tt{
   display:inline-flex;align-items:center;justify-content:center;
   width:12px;height:12px;margin-left:5px;border-radius:50%;
@@ -257,9 +261,10 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
   display:flex;justify-content:space-between;font-family:var(--mono);
   font-size:9px;color:var(--ink-light);letter-spacing:.05em;
 }
-.slider-readout{
+.slider-head{
   display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;
 }
+.slider-head label{margin-bottom:0;}
 .slider-readout .big{font-family:var(--mono);font-size:19px;font-weight:700;}
 .slider-readout .big .pc{font-size:12px;font-weight:400;color:var(--ink-light);}
 .mfr-mark{
@@ -403,7 +408,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
       <div class="panel" style="margin-bottom:14px">
         <div class="panel-head">Fastener <span class="tag">catalogue</span></div>
 
-        <div class="field">
+        <div class="field field-inline">
           <label>Screw type</label>
           <select id="screwType">
             <option value="machine">Machine</option>
@@ -413,7 +418,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </select>
         </div>
 
-        <div class="field">
+        <div class="field field-inline">
           <label>Catalogue units
             <span class="tt" tabindex="0" aria-describedby="catunits-tt">i
               <span class="bubble" id="catunits-tt" role="tooltip">Affects the size list only. Results follow the display units in the title block.</span>
@@ -424,7 +429,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </div>
         </div>
 
-        <div class="field">
+        <div class="field field-inline">
           <label>Size</label>
           <select>
             <option>M3 × 0.50 — Delta PT type</option>
@@ -434,7 +439,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </select>
         </div>
 
-        <div class="field" style="margin-bottom:0">
+        <div class="field field-inline" style="margin-bottom:0">
           <label>Thread action
             <span class="tt" tabindex="0" aria-describedby="threadaction-tt">i
               <span class="bubble" id="threadaction-tt" role="tooltip">Set from the catalogue. Override if your screw behaves differently.</span>
@@ -450,10 +455,11 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
         <div class="panel-head">Fit</div>
 
         <div class="field">
-          <label for="pct">Thread engagement</label>
-          <div class="slider-readout">
-            <span class="big" id="pctval">75<span class="pc">%</span></span>
-            <span style="font-family:var(--mono);font-size:10px;color:var(--ink-light)">of max displacement</span>
+          <div class="slider-head">
+            <label for="pct">Thread engagement</label>
+            <div class="slider-readout">
+              <span class="big" id="pctval">75<span class="pc">%</span></span>
+            </div>
           </div>
           <div class="slider-wrap">
             <input type="range" id="pct" min="50" max="100" value="75" step="1">
@@ -463,8 +469,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
         </div>
 
         <div class="msg msg-red" id="pctwarn" hidden>
-          <span class="lbl">Red</span>
-          <span>Above 75% the driving torque climbs steeply for almost no added strength. Expect blowout on thin bosses.</span>
+          <span>Above 75% the driving torque climbs steeply for almost no added strength.</span>
         </div>
 
         <div class="field" style="margin-bottom:0">
