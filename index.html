@@ -129,6 +129,7 @@ select{cursor:pointer;}
 .field-inline label{margin-bottom:0;white-space:nowrap;flex:0 0 auto;}
 .field-inline select{width:auto;flex:1;min-width:0;text-overflow:ellipsis;}
 .field-inline .seg{flex:1;}
+.field-inline .suffixed{flex:1;}
 .field > label .tt{
   display:inline-flex;align-items:center;justify-content:center;
   width:12px;height:12px;margin-left:5px;border-radius:50%;
@@ -439,6 +440,14 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </select>
         </div>
 
+        <table class="spec" style="margin-bottom:12px">
+          <tr><td class="k spec-sub" colspan="2">Fastener reference</td></tr>
+          <tr><td class="k">Major Ø</td><td class="v">3.000<span class="u">mm</span></td></tr>
+          <tr><td class="k">Root Ø</td><td class="v">2.387<span class="u">mm</span></td></tr>
+          <tr><td class="k">Pitch</td><td class="v">0.500<span class="u">mm</span></td></tr>
+          <tr><td class="k">Form factor</td><td class="v">0.38</td></tr>
+        </table>
+
         <div class="field field-inline" style="margin-bottom:0">
           <label>Thread action
             <span class="tt" tabindex="0" aria-describedby="threadaction-tt">i
@@ -472,10 +481,10 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           <span>Above 75% the driving torque climbs steeply for almost no added strength.</span>
         </div>
 
-        <div class="field" style="margin-bottom:0">
-          <label for="idc">Printer hole compensation
+        <div class="field field-inline" style="margin-bottom:0">
+          <label for="idc">hole compensation
             <span class="tt" tabindex="0" aria-describedby="idc-tt">i
-              <span class="bubble" id="idc-tt" role="tooltip">Measure a printed hole, enter the difference. Positive enlarges the recommended diameter.</span>
+              <span class="bubble" id="idc-tt" role="tooltip">Compensate for printer inacuracies. Measure a printed hole, enter the difference. Positive enlarges the recommended diameter.</span>
             </span>
           </label>
           <div class="suffixed">
@@ -539,7 +548,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
               <path d="M244,38 H300" fill="none" stroke="#1E211F" stroke-width="1.6"/>
               <path d="M60,38 V232 H300 V38" fill="none" stroke="#1E211F" stroke-width="1.6"/>
               <!-- hole profile -->
-              <path d="M148,38 L160,50 L160,74 L172,110 L172,196 L196,214 L220,196 L220,110 L232,74 L232,50 L244,38"
+              <path d="M148,38 L160,50 L172,110 L172,196 L196,214 L220,196 L220,110 L232,50 L244,38"
                     fill="none" stroke="#1E211F" stroke-width="1.6" stroke-linejoin="round"/>
               <!-- centreline -->
               <path d="M196,26 V246" stroke="#1B4965" stroke-width=".9"
@@ -635,11 +644,6 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
             </g>
           </svg>
         </div>
-
-        <div class="msg msg-info">
-          <span class="lbl">Note</span>
-          <span>Place your print seam inside a relief slot — paint the seam or set seam alignment in your slicer. It will not land there on its own.</span>
-        </div>
       </div>
     </div>
 
@@ -661,12 +665,6 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           <tr><td class="k spec-sub" colspan="2">Wall around hole</td></tr>
           <tr class="emph"><td class="k">Minimum wall</td><td class="v">0.958<span class="u">mm</span></td></tr>
           <tr><td class="k">Measured from</td><td class="v" style="font-size:11px">slot floor</td></tr>
-
-          <tr><td class="k spec-sub" colspan="2">Fastener reference</td></tr>
-          <tr><td class="k">Major Ø</td><td class="v">3.000<span class="u">mm</span></td></tr>
-          <tr><td class="k">Root Ø</td><td class="v">2.387<span class="u">mm</span></td></tr>
-          <tr><td class="k">Pitch</td><td class="v">0.500<span class="u">mm</span></td></tr>
-          <tr><td class="k">Form factor</td><td class="v">0.38</td></tr>
         </table>
       </div>
     </div>
