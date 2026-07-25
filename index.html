@@ -373,21 +373,22 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.1</div>
   </div>
   <div class="tb-meta">
-    <div class="tb-cell"><label>Session</label><div class="val">untitled</div></div>
-    <div class="tb-cell"><label>Shear table</label><div class="val">v1.0 · 2026-07-23</div></div>
+    <div class="tb-cell"><label>Session</label><div class="val" id="sessionName">untitled</div></div>
+    <div class="tb-cell"><label>Shear table</label><div class="val" id="tableTag">v1.0 · 2026-07-23</div></div>
     <div class="tb-cell"><label>Display units</label>
-      <div class="seg" style="margin-top:2px" role="group" aria-label="Display units">
-        <button aria-pressed="true">mm</button><button aria-pressed="false">inch</button>
+      <div class="seg" id="dispUnits" style="margin-top:2px" role="group" aria-label="Display units">
+        <button data-val="mm" aria-pressed="true">mm</button><button data-val="in" aria-pressed="false">inch</button>
       </div>
     </div>
   </div>
   <div class="tb-actions">
-    <button class="btn"><span class="ic">⌂</span>New</button>
-    <button class="btn"><span class="ic">↥</span>Open file</button>
-    <button class="btn"><span class="ic">↧</span>Save file</button>
-    <button class="btn"><span class="ic">⛓</span>Copy link</button>
-    <button class="btn btn-primary"><span class="ic">⎙</span>Print / PDF</button>
+    <button class="btn" id="btnNew"><span class="ic">⌂</span>New</button>
+    <button class="btn" id="btnOpen"><span class="ic">↥</span>Open file</button>
+    <button class="btn" id="btnSave"><span class="ic">↧</span>Save file</button>
+    <button class="btn" id="btnCopyLink"><span class="ic">⛓</span>Copy link</button>
+    <button class="btn btn-primary" id="btnPrint"><span class="ic">⎙</span>Print / PDF</button>
   </div>
+  <input type="file" id="fileInput" accept="application/json,.json" hidden>
 </header>
 
 <main class="sheet">
@@ -425,27 +426,22 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
               <span class="bubble" id="catunits-tt" role="tooltip">Affects the size list only. Results follow the display units in the title block.</span>
             </span>
           </label>
-          <div class="seg" role="group" aria-label="Catalogue units">
-            <button aria-pressed="true">Metric</button><button aria-pressed="false">English</button>
+          <div class="seg" id="catUnits" role="group" aria-label="Catalogue units">
+            <button data-val="metric" aria-pressed="true">Metric</button><button data-val="english" aria-pressed="false">English</button>
           </div>
         </div>
 
         <div class="field field-inline">
           <label>Size</label>
-          <select>
-            <option>M3 × 0.50 — Delta PT type</option>
-            <option>M2.5 × 0.45 — Delta PT type</option>
-            <option>M4 × 0.70 — Delta PT type</option>
-            <option>M5 × 0.80 — Delta PT type</option>
-          </select>
+          <select id="sizeSel"></select>
         </div>
 
         <table class="spec" style="margin-bottom:12px">
           <tr><td class="k spec-sub" colspan="2">Fastener reference</td></tr>
-          <tr><td class="k">Major Ø</td><td class="v">3.000<span class="u">mm</span></td></tr>
-          <tr><td class="k">Root Ø</td><td class="v">2.387<span class="u">mm</span></td></tr>
-          <tr><td class="k">Pitch</td><td class="v">0.500<span class="u">mm</span></td></tr>
-          <tr><td class="k">Form factor</td><td class="v">0.38</td></tr>
+          <tr><td class="k">Major Ø</td><td class="v" id="refMajor">3.000<span class="u">mm</span></td></tr>
+          <tr><td class="k">Root Ø</td><td class="v" id="refRoot">2.387<span class="u">mm</span></td></tr>
+          <tr><td class="k">Pitch</td><td class="v" id="refPitch">0.500<span class="u">mm</span></td></tr>
+          <tr><td class="k">Form factor</td><td class="v" id="refForm">0.38</td></tr>
         </table>
 
         <div class="field field-inline" style="margin-bottom:0">
@@ -454,8 +450,8 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
               <span class="bubble" id="threadaction-tt" role="tooltip">Set from the catalogue. Override if your screw behaves differently.</span>
             </span>
           </label>
-          <div class="seg" role="group" aria-label="Thread action">
-            <button aria-pressed="false">Cutting</button><button aria-pressed="true">Forming</button>
+          <div class="seg" id="threadAction" role="group" aria-label="Thread action">
+            <button data-val="cut" aria-pressed="false">Cutting</button><button data-val="form" aria-pressed="true">Forming</button>
           </div>
         </div>
       </div>
@@ -472,7 +468,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </div>
           <div class="slider-wrap">
             <input type="range" id="pct" min="50" max="100" value="75" step="1">
-            <div class="mfr-mark" style="left:64%"><span>MFR 82%</span></div>
+            <div class="mfr-mark" id="mfrMark" style="left:64%" hidden><span id="mfrMarkLabel">MFR 82%</span></div>
           </div>
           <div class="slider-scale" style="margin-top:20px"><span>50</span><span>75</span><span>100</span></div>
         </div>
@@ -480,6 +476,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
         <div class="msg msg-red" id="pctwarn" hidden>
           <span>Above 75% the driving torque climbs steeply for almost no added strength.</span>
         </div>
+        <div id="geomwarn"></div>
 
         <div class="field field-inline" style="margin-bottom:0">
           <label for="idc">hole compensation
@@ -488,7 +485,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
             </span>
           </label>
           <div class="suffixed">
-            <input type="number" id="idc" value="0.00" step="0.01"><span class="unit">mm</span>
+            <input type="number" id="idc" value="0.00" step="0.01"><span class="unit" id="idcUnit">mm</span>
           </div>
         </div>
       </div>
@@ -632,14 +629,14 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
                 <path d="M60,64 V132" stroke-width=".6"/>
               </g>
               <text x="0" y="144" font-family="ui-monospace,monospace" font-size="9.5"
-                    fill="#1B4965" text-anchor="middle">Ø 2.554</text>
+                    fill="#1B4965" text-anchor="middle" id="svgBore">Ø 2.554</text>
 
               <!-- slot width leader -->
               <g class="reliefonly">
                 <path d="M11,-78 L74,-100" stroke="#8A8F88" stroke-width=".8" fill="none"/>
-                <text x="78" y="-100" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">slot 0.73 w</text>
+                <text x="78" y="-100" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" id="svgSlotW">slot 0.73 w</text>
                 <path d="M0,-88 L74,-112" stroke="#8A8F88" stroke-width=".8" fill="none"/>
-                <text x="78" y="-112" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">0.56 deep</text>
+                <text x="78" y="-112" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" id="svgSlotD">0.56 deep</text>
               </g>
             </g>
           </svg>
@@ -650,20 +647,20 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     <!-- ---- COL 3: OUTPUT ---- -->
     <div>
       <div class="panel">
-        <div class="panel-head">Recommended geometry <span class="tag">mm</span></div>
+        <div class="panel-head">Recommended geometry <span class="tag" id="geomUnitsTag">mm</span></div>
         <table class="spec">
-          <tr class="emph"><td class="k">Hole diameter</td><td class="v">2.554<span class="u">mm</span></td></tr>
-          <tr><td class="k">Radial thread depth</td><td class="v">0.300<span class="u">mm</span></td></tr>
-          <tr><td class="k">Chamfer diameter</td><td class="v">3.125<span class="u">mm</span></td></tr>
-          <tr><td class="k">Lead-in length</td><td class="v">1.500<span class="u">mm</span></td></tr>
+          <tr class="emph"><td class="k">Hole diameter</td><td class="v" id="outHole">2.554<span class="u">mm</span></td></tr>
+          <tr><td class="k">Radial thread depth</td><td class="v" id="outRTD">0.300<span class="u">mm</span></td></tr>
+          <tr><td class="k">Chamfer diameter</td><td class="v" id="outChamfer">3.125<span class="u">mm</span></td></tr>
+          <tr><td class="k">Lead-in length</td><td class="v" id="outLeadin">1.500<span class="u">mm</span></td></tr>
 
           <tr><td class="k spec-sub" colspan="2">Relief slots — 3 × 120°</td></tr>
-          <tr><td class="k">Slot width</td><td class="v">0.727<span class="u">mm</span></td></tr>
-          <tr><td class="k">Slot radial depth</td><td class="v">0.558<span class="u">mm</span></td></tr>
-          <tr><td class="k">Circumference removed</td><td class="v">23.1<span class="u">%</span></td></tr>
+          <tr><td class="k">Slot width</td><td class="v" id="outSlotW">0.727<span class="u">mm</span></td></tr>
+          <tr><td class="k">Slot radial depth</td><td class="v" id="outSlotDepth">0.558<span class="u">mm</span></td></tr>
+          <tr><td class="k">Circumference removed</td><td class="v" id="outCircPct">23.1<span class="u">%</span></td></tr>
 
           <tr><td class="k spec-sub" colspan="2">Wall around hole</td></tr>
-          <tr class="emph"><td class="k">Minimum wall</td><td class="v">0.958<span class="u">mm</span></td></tr>
+          <tr class="emph"><td class="k">Minimum wall</td><td class="v" id="outWall">0.958<span class="u">mm</span></td></tr>
           <tr><td class="k">Measured from</td><td class="v" style="font-size:11px">slot floor</td></tr>
         </table>
       </div>
@@ -690,23 +687,19 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 
       <div class="field">
         <label>Print material</label>
-        <select>
-          <option>PLA</option><option>PETG</option><option>ABS</option>
-          <option>ASA</option><option>Nylon (PA6)</option><option>PC</option>
-          <option>Custom…</option>
-        </select>
+        <select id="matSel"></select>
       </div>
 
       <div class="field">
         <label for="le">Thread depth</label>
-        <div class="suffixed"><input type="number" id="le" value="6.00" step="0.05"><span class="unit">mm</span></div>
+        <div class="suffixed"><input type="number" id="le" value="6.00" step="0.05"><span class="unit" id="leUnit">mm</span></div>
         <div class="hint">From the top face down, including the chamfer and lead-in.</div>
       </div>
 
       <div class="field">
         <label>Load duration</label>
-        <div class="seg" role="group" aria-label="Load duration">
-          <button aria-pressed="true">Short-term</button><button aria-pressed="false">Sustained</button>
+        <div class="seg" id="loadDur" role="group" aria-label="Load duration">
+          <button data-val="short" aria-pressed="true">Short-term</button><button data-val="sustained" aria-pressed="false">Sustained</button>
         </div>
         <div class="hint">Sustained applies a creep derate. Plastic joints shed a large share of preload in the first day.</div>
       </div>
@@ -731,42 +724,39 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
         <div class="results" style="margin-bottom:10px">
           <div class="result pri">
             <div class="rk">Pull-out force</div>
-            <div class="rv">214<span class="u">N</span></div>
+            <div class="rv" id="resPullout">214<span class="u">N</span></div>
             <div class="rn">Allowable, safety factor applied</div>
           </div>
           <div class="result">
             <div class="rk">Stripping torque</div>
-            <div class="rv">0.32<span class="u">N·m</span></div>
+            <div class="rv" id="resStrip">0.32<span class="u">N·m</span></div>
             <div class="rn">Threads tear out above this</div>
           </div>
           <div class="result">
             <div class="rk">Driving torque</div>
-            <div class="rv">0.11<span class="u">N·m</span></div>
+            <div class="rv" id="resDrive">0.11<span class="u">N·m</span></div>
             <div class="rn">Estimate only, ±50%</div>
           </div>
         </div>
         <div class="results">
           <div class="result">
             <div class="rk">Torque ratio</div>
-            <div class="rv">2.9<span class="u">: 1</span></div>
+            <div class="rv" id="resRatio">2.9<span class="u">: 1</span></div>
             <div class="rn">Target 2.5 : 1 or better</div>
           </div>
           <div class="result">
             <div class="rk">Install torque</div>
-            <div class="rv">0.16<span class="u">N·m</span></div>
+            <div class="rv" id="resInstall">0.16<span class="u">N·m</span></div>
             <div class="rn">Recommended driver setting</div>
           </div>
           <div class="result">
             <div class="rk">Engaged area</div>
-            <div class="rv">18.8<span class="u">mm²</span></div>
+            <div class="rv" id="resArea">18.8<span class="u">mm²</span></div>
             <div class="rn">Relief slots deducted</div>
           </div>
         </div>
 
-        <div class="msg msg-amber" style="margin:12px 0 0">
-          <span class="lbl">Check</span>
-          <span>Thread depth is 2.0 × major diameter. Engagement beyond 3 × gains little — the screw becomes the weak link first.</span>
-        </div>
+        <div id="strengthwarn" style="margin-top:12px"></div>
       </div>
     </div>
 
@@ -774,12 +764,12 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     <div class="panel panel-sim">
       <div class="panel-head">Wall thickness</div>
       <table class="spec">
-        <tr class="emph"><td class="k">Geometric minimum</td><td class="v">0.958<span class="u">mm</span></td></tr>
-        <tr><td class="k">Slot floor depth</td><td class="v">0.558<span class="u">mm</span></td></tr>
-        <tr><td class="k">Manufacturing min</td><td class="v">0.400<span class="u">mm</span></td></tr>
+        <tr class="emph"><td class="k">Geometric minimum</td><td class="v" id="wallGeom">0.958<span class="u">mm</span></td></tr>
+        <tr><td class="k">Slot floor depth</td><td class="v" id="wallSlotFloor">0.558<span class="u">mm</span></td></tr>
+        <tr><td class="k">Manufacturing min</td><td class="v" id="wallMfgMin">0.400<span class="u">mm</span></td></tr>
         <tr><td class="k spec-sub" colspan="2">Strength matched</td></tr>
-        <tr class="emph"><td class="k">Required wall</td><td class="v" style="color:var(--ink-light)">—</td></tr>
-        <tr><td class="k">Shear strength used</td><td class="v" style="color:var(--ink-light)">—</td></tr>
+        <tr class="emph"><td class="k">Required wall</td><td class="v" id="wallReq" style="color:var(--ink-light)">—</td></tr>
+        <tr><td class="k">Shear strength used</td><td class="v" id="wallShear" style="color:var(--ink-light)">—</td></tr>
       </table>
       <div class="msg msg-info" style="margin:12px 0 0">
         <span class="lbl">How</span>
@@ -807,40 +797,853 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 </div>
 
 <script>
-/* UI state only — no calculation wired in yet. */
+"use strict";
+/* ============================================================
+   FDM SCREW HOLE CALCULATOR — calculation engine + wiring
+   Backend implementation per Documentation/PRD.md.
+   Canonical internal unit is millimetres; strength in MPa / N / N·mm.
+   ============================================================ */
 
-// Segmented controls
-document.querySelectorAll('.seg').forEach(function(seg){
-  seg.addEventListener('click', function(e){
-    var b = e.target.closest('button'); if(!b) return;
-    seg.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
-    b.setAttribute('aria-pressed','true');
-    if(seg.id === 'styleseg'){
-      var show = b.dataset.style === 'relief';
-      document.querySelectorAll('.reliefonly').forEach(function(g){ g.style.display = show ? '' : 'none'; });
+var MM_PER_IN = 25.4;
+var PSI_PER_MPA = 145.0377;
+var APP_VERSION = "0.1";
+
+/* ------------------------------------------------------------
+   §11 / §4.2  Externalised, versioned data table.
+   Form factors and material shear strengths live here as
+   explicit editable constants — never buried in a function.
+   ------------------------------------------------------------ */
+var DATA = {
+  table_version: "1.0",
+  table_date: "2026-07-23",
+
+  // §4.2 thread-form fill fractions (annulus fraction that is thread material)
+  form_factors: {
+    un_60:   0.50,   // 60° symmetric UN / ISO metric
+    forming: 0.38,   // thread-forming plastic screws (Delta PT / Remform class)
+    wood:    0.42    // wood / drywall (asymmetric, sharp)
+  },
+
+  // §8 driving-torque class coefficient (fraction of the shear-referenced
+  // torque that forming/cutting resistance + head friction consume).
+  // Open item §15 — carries the ±50% flag. Editable constant, not buried.
+  drive_coeff: { machine: 0.30, forming: 0.20, wood: 0.25 },
+
+  // §11.1 material table. In-plane and interlayer are identical for v1.0 (§11.2).
+  // NOTE: tau values below are ballpark placeholders (PRD §15 open item) —
+  // source them before production use. tau in MPa.
+  materials: [
+    { name: "PLA",         tau_shear_in_plane: 25, tau_shear_interlayer: 25, tau_hoop: null, creep_derate_sustained: 0.55, source: "PLACEHOLDER — unsourced ballpark", notes: "" },
+    { name: "PETG",        tau_shear_in_plane: 22, tau_shear_interlayer: 22, tau_hoop: null, creep_derate_sustained: 0.60, source: "PLACEHOLDER — unsourced ballpark", notes: "" },
+    { name: "ABS",         tau_shear_in_plane: 18, tau_shear_interlayer: 18, tau_hoop: null, creep_derate_sustained: 0.55, source: "PLACEHOLDER — unsourced ballpark", notes: "" },
+    { name: "ASA",         tau_shear_in_plane: 19, tau_shear_interlayer: 19, tau_hoop: null, creep_derate_sustained: 0.55, source: "PLACEHOLDER — unsourced ballpark", notes: "" },
+    { name: "Nylon (PA6)", tau_shear_in_plane: 24, tau_shear_interlayer: 24, tau_hoop: null, creep_derate_sustained: 0.45, source: "PLACEHOLDER — unsourced ballpark", notes: "" },
+    { name: "PC",          tau_shear_in_plane: 30, tau_shear_interlayer: 30, tau_hoop: null, creep_derate_sustained: 0.65, source: "PLACEHOLDER — unsourced ballpark", notes: "" }
+  ]
+};
+
+/* ------------------------------------------------------------
+   Screw catalogue.  All dimensions stored in mm (§4.1).
+   d_root values: ISO metric minor = d_major − 1.22687·pitch;
+   imperial machine roots are UNC external-thread minors.
+   Forming/wood roots and mfr_recommended_hole are representative.
+   ------------------------------------------------------------ */
+function isoMinor(d, p){ return d - 1.22687 * p; }
+
+var CATALOGUE = [
+  // ---- metric machine (60°, form factor 0.50) ----
+  mk("M2 × 0.40",        "metric",  "machine", 2.0,   0.40, isoMinor(2.0,0.40),  60),
+  mk("M2.5 × 0.45",      "metric",  "machine", 2.5,   0.45, isoMinor(2.5,0.45),  60),
+  mk("M3 × 0.50",        "metric",  "machine", 3.0,   0.50, isoMinor(3.0,0.50),  60),
+  mk("M3.5 × 0.60",      "metric",  "machine", 3.5,   0.60, isoMinor(3.5,0.60),  60),
+  mk("M4 × 0.70",        "metric",  "machine", 4.0,   0.70, isoMinor(4.0,0.70),  60),
+  mk("M5 × 0.80",        "metric",  "machine", 5.0,   0.80, isoMinor(5.0,0.80),  60),
+  mk("M6 × 1.00",        "metric",  "machine", 6.0,   1.00, isoMinor(6.0,1.00),  60),
+  mk("M8 × 1.25",        "metric",  "machine", 8.0,   1.25, isoMinor(8.0,1.25),  60),
+
+  // ---- metric forming, Delta PT type (30°, form factor 0.38) ----
+  mk("M2 × 0.40 — Delta PT type",   "metric", "forming", 2.0,  0.40, isoMinor(2.0,0.40), 30, 1.70),
+  mk("M2.5 × 0.45 — Delta PT type", "metric", "forming", 2.5,  0.45, isoMinor(2.5,0.45), 30, 2.10),
+  mk("M3 × 0.50 — Delta PT type",   "metric", "forming", 3.0,  0.50, isoMinor(3.0,0.50), 30, 2.51),
+  mk("M4 × 0.70 — Delta PT type",   "metric", "forming", 4.0,  0.70, isoMinor(4.0,0.70), 30, 3.35),
+  mk("M5 × 0.80 — Delta PT type",   "metric", "forming", 5.0,  0.80, isoMinor(5.0,0.80), 30, 4.20),
+  mk("M6 × 1.00 — Delta PT type",   "metric", "forming", 6.0,  1.00, isoMinor(6.0,1.00), 30, 5.05),
+
+  // ---- metric wood / drywall (45°, form factor 0.42), root ≈ 0.62·d ----
+  mk("3.0 mm wood",  "metric", "wood", 3.0, 1.30, 1.90, 45, 2.00),
+  mk("3.5 mm wood",  "metric", "wood", 3.5, 1.50, 2.20, 45, 2.30),
+  mk("4.0 mm wood",  "metric", "wood", 4.0, 1.60, 2.55, 45, 2.65),
+  mk("4.5 mm wood",  "metric", "wood", 4.5, 1.75, 2.85, 45, 2.95),
+  mk("5.0 mm wood",  "metric", "wood", 5.0, 2.00, 3.20, 45, 3.30),
+
+  // ---- english machine, UNC/UNF (60°, form factor 0.50) ----
+  gz("#2-56",   "machine", 2, 56, 0.0628, 60),
+  gz("#4-40",   "machine", 4, 40, 0.0813, 60),
+  gz("#6-32",   "machine", 6, 32, 0.0997, 60),
+  gz("#8-32",   "machine", 8, 32, 0.1257, 60),
+  gz("#10-24",  "machine", 10, 24, 0.1389, 60),
+  gz("#10-32",  "machine", 10, 32, 0.1517, 60),
+  mk('1/4"-20',  "english", "machine", 0.25*MM_PER_IN, MM_PER_IN/20, 0.1959*MM_PER_IN, 60),
+
+  // ---- english forming (Plastite/PT type, 30°, form factor 0.38) ----
+  gzf("#4 PT-type", 4, 40, 0.070, 30, 0.093*MM_PER_IN),
+  gzf("#6 PT-type", 6, 32, 0.088, 30, 0.116*MM_PER_IN),
+  gzf("#8 PT-type", 8, 32, 0.108, 30, 0.140*MM_PER_IN),
+
+  // ---- english wood (45°, form factor 0.42) ----
+  gzw("#6 wood",  6, 18, 0.058),
+  gzw("#8 wood",  8, 15, 0.068),
+  gzw("#10 wood", 10, 13, 0.078)
+];
+
+// metric / custom catalogue-entry factory
+function mk(label, units, cls, d_major, pitch, d_root, angle, mfr){
+  return {
+    label: label, units: units, class: cls,
+    d_major: d_major, pitch: pitch, d_root: d_root, thread_angle: angle,
+    form_factor: DATA.form_factors[cls === "machine" ? "un_60" : cls],
+    mfr_recommended_hole: (typeof mfr === "number") ? mfr : null
+  };
+}
+// gauge-number machine screw. D = 0.060 + 0.013·N inches; minorIn is UNC/UNF minor Ø (in).
+function gz(label, N, tpi, minorIn, angle){
+  var d = (0.060 + 0.013 * N) * MM_PER_IN;
+  return { label: label, units: "english", class: "machine",
+    d_major: d, pitch: MM_PER_IN / tpi, d_root: minorIn * MM_PER_IN,
+    thread_angle: angle, form_factor: DATA.form_factors.un_60, mfr_recommended_hole: null };
+}
+function gzf(label, N, tpi, minorIn, angle, mfrMm){
+  var d = (0.060 + 0.013 * N) * MM_PER_IN;
+  return { label: label, units: "english", class: "forming",
+    d_major: d, pitch: MM_PER_IN / tpi, d_root: minorIn * MM_PER_IN,
+    thread_angle: angle, form_factor: DATA.form_factors.forming,
+    mfr_recommended_hole: (typeof mfrMm === "number") ? mfrMm : null };
+}
+function gzw(label, N, tpi, minorIn){
+  var d = (0.060 + 0.013 * N) * MM_PER_IN;
+  return { label: label, units: "english", class: "wood",
+    d_major: d, pitch: MM_PER_IN / tpi, d_root: minorIn * MM_PER_IN,
+    thread_angle: 45, form_factor: DATA.form_factors.wood,
+    mfr_recommended_hole: 0.85 * (0.060 + 0.013 * N) * MM_PER_IN };
+}
+
+/* ============================================================
+   §5–§9  CALCULATION ENGINE (pure functions, mm/MPa in and out).
+   Order follows §13 exactly — do not rearrange.
+   ============================================================ */
+
+// §5 hole diameter + §6 relief geometry + §9.1 geometric wall.
+function computeGeometry(s){
+  // s: { d_major, pitch, d_root, thread_angle, f_form, class, strategy, pct, id_comp }
+  var out = { warnings: [], errors: [] };
+
+  // §10.1 custom geometry sanity
+  if (!(s.d_major > 0) || !(s.pitch > 0) || !(s.d_root > 0) || s.d_root >= s.d_major){
+    out.errors.push({ sev: "red", msg: "Invalid screw geometry: require 0 < root Ø < major Ø and pitch > 0." });
+    return out;
+  }
+
+  var d2 = s.d_major * s.d_major;
+  var r2 = s.d_root * s.d_root;
+
+  // §5.1 / §5.2  hole strategy selected by cut/form flag
+  var D_hole;
+  if (s.strategy === "cut"){
+    D_hole = s.d_major - (s.pct / 100) * 1.2990 * s.pitch;             // §5.1 tap-drill
+  } else {
+    D_hole = Math.sqrt(d2 - (s.pct / 100) * (d2 - r2));                // §5.2 volume displacement
+  }
+
+  // §5.3 root clamp — BEFORE ID compensation
+  var rootClamp = D_hole < s.d_root;
+  if (rootClamp) D_hole = s.d_root;
+
+  // §5.4 ID compensation, applied last to the diameter
+  var D_final = D_hole + s.id_comp;
+  if (D_final <= 0){                                                    // §5.4 / §10.1 hard error
+    out.errors.push({ sev: "red", msg: "Compensation drives the hole diameter to zero or negative." });
+    return out;
+  }
+
+  // §5.5 radial thread depth (unrounded feeds relief clamp)
+  var rtd = (s.d_major - D_final) / 2;
+
+  // §6.1 required slot cross-section (depth cancels)
+  var A_req = (Math.PI / 4) * (d2 - D_final * D_final) * s.f_form * 1.25;
+
+  // §6.2 two-stage slot sizing
+  var w_nominal  = 0.25 * s.d_root;
+  var depth_calc = A_req / (3 * w_nominal);
+  var depth = Math.min(depth_calc, 2.5 * rtd);   // k = 2.5, hoop-load-path clamp
+  depth = Math.max(depth, 0.30);                 // absolute floor, one bead
+  var width = A_req / (3 * depth);
+
+  // §6.3 circumferential fraction cap
+  var frac = 3 * width / (Math.PI * s.d_major);
+  var fracCap = frac > 0.35;
+  if (fracCap){
+    frac = 0.35;
+    width = frac * Math.PI * s.d_major / 3;       // clamp width to cap, proceed
+  }
+
+  // §7 feature geometry
+  var chamfer_dia = s.d_major + 0.25 * s.pitch;
+  var leadin_len  = 3 * s.pitch;
+
+  // §9.1 geometric minimum wall — from the relief slot FLOOR (the deeper cut)
+  var t_geometric = depth + 0.40;
+
+  // §10.2 non-blocking geometry warnings
+  if (fracCap)   out.warnings.push({ sev: "amber", msg: "Relief slots hit the 35% circumference cap — material may pack rather than relieve. Consider a plain round hole or a lower thread %." });
+  if (rootClamp) out.warnings.push({ sev: "amber", msg: "Hole diameter clamped up to the root diameter — check the custom screw data (§5.3)." });
+  if (s.d_major < 2.0) out.warnings.push({ sev: "info", msg: "Below ~M2 a plain round hole is usually preferable to relief slots." });
+
+  out.D_hole = D_hole; out.D_final = D_final; out.rtd = rtd;
+  out.A_req = A_req; out.depth = depth; out.width = width; out.frac = frac;
+  out.chamfer_dia = chamfer_dia; out.leadin_len = leadin_len;
+  out.t_geometric = t_geometric; out.rootClamp = rootClamp; out.fracCap = fracCap;
+  return out;
+}
+
+// §8 optional stress estimate. Requires geometry result g + material m + inputs.
+function computeStrength(s, g, m){
+  var out = { warnings: [] };
+
+  // §8.1 effective engagement length.
+  // The 45° chamfer contributes ~0.125·pitch of axial depth; that is DELIBERATELY
+  // folded into the 1.5·pitch deduction below. Do NOT add a separate chamfer term.
+  var L_eff = s.L_entered - 1.5 * s.pitch;
+
+  // §8.2 thread shear area at the major diameter, reduced by form factor and slots.
+  var A_s = Math.PI * s.d_major * L_eff * s.f_form * (1 - g.frac);   // (1 − frac) is mandatory
+
+  // §8.3 allowable shear with creep derate + safety factor
+  var creep = (s.load === "sustained") ? m.creep_derate_sustained : 1.0;
+  var tau_raw   = m.tau_shear;                       // MPa (N/mm²)
+  var tau_allow = tau_raw * creep / s.sf;
+
+  // §8.4 outputs (torques in N·mm internally → N·m for display)
+  var F_pullout = A_s * tau_allow;                   // N
+  var T_strip   = A_s * tau_allow * (s.d_major / 2); // N·mm
+  var c_class   = DATA.drive_coeff[s.driveClass] || 0.25;
+  var T_drive   = c_class * tau_raw * A_s * (s.d_major / 2); // N·mm, raw resistance
+  var ratio     = T_drive > 0 ? T_strip / T_drive : 0;
+  var T_install = Math.sqrt(Math.max(T_drive, 0) * Math.max(T_strip, 0)); // between drive and strip
+
+  // §9.2 strength-matched wall. Under the pure shear-matched model the requirement
+  // is almost always below the geometric minimum (known limitation §9.2), so
+  // geometry governs silently. τ cancels in this equal-shear-plane form.
+  var t_shear_matched = (s.d_major / 2) * (s.f_form * (1 - g.frac) - 1);
+  var t_strength = Math.max(t_shear_matched, g.t_geometric);
+
+  // §10.2 strength-path warnings test the ENTERED length (§8.1)
+  if (s.L_entered < 1.5 * s.d_major)
+    out.warnings.push({ sev: "amber", msg: "Thread depth is under 1.5 × major diameter — engagement is likely insufficient." });
+  if (s.L_entered > 3.0 * s.d_major)
+    out.warnings.push({ sev: "amber", msg: "Thread depth exceeds 3 × major diameter — the screw likely fails before the threads; added depth is not productive." });
+  if (ratio < 2.5)
+    out.warnings.push({ sev: "amber", msg: "Strip-to-drive torque ratio is below 2.5 : 1 — narrow assembly window; the fastener may strip before seating." });
+  if (L_eff <= 0)
+    out.warnings.push({ sev: "amber", msg: "Effective engagement is zero or negative after the lead-in deduction — the reported forces reflect the geometry as drawn." });
+
+  out.L_eff = L_eff; out.A_s = A_s; out.creep = creep;
+  out.tau_raw = tau_raw; out.tau_allow = tau_allow;
+  out.F_pullout = F_pullout; out.T_strip = T_strip; out.T_drive = T_drive;
+  out.ratio = ratio; out.T_install = T_install;
+  out.t_shear_matched = t_shear_matched; out.t_strength = t_strength;
+  return out;
+}
+
+/* ============================================================
+   §3  UNITS + ROUNDING  (presentation only — never feeds calc)
+   ============================================================ */
+function roundNearest(x, step){ return Math.round(x / step) * step; }
+function roundUp(x, step){ return Math.ceil(x / step - 1e-9) * step; }
+function sigFigs(x, n){
+  if (x === 0 || !isFinite(x)) return 0;
+  var d = Math.ceil(Math.log10(Math.abs(x)));
+  var p = n - d;
+  var f = Math.pow(10, p);
+  return Math.round(x * f) / f;
+}
+
+// linear dimension → display string. mode "up" rounds up (radial thread depth §3.1).
+function fmtLen(mm, up){
+  var val, unit, step, dec;
+  if (STATE.dispUnits === "in"){
+    val = mm / MM_PER_IN; unit = "in";
+    step = up ? 0.005 : 0.001; dec = 3;
+  } else {
+    val = mm; unit = "mm";
+    step = up ? 0.1 : 0.025; dec = 3;
+  }
+  val = up ? roundUp(val, step) : roundNearest(val, step);
+  return { num: val.toFixed(dec), unit: unit };
+}
+function cell(mm, up){
+  var f = fmtLen(mm, up);
+  return f.num + '<span class="u">' + f.unit + '</span>';
+}
+function unitLabel(){ return STATE.dispUnits === "in" ? "in" : "mm"; }
+
+/* ============================================================
+   STATE + DOM WIRING
+   ============================================================ */
+var STATE = {
+  screwType: "forming",
+  catUnits: "metric",
+  screwLabel: "M3 × 0.50 — Delta PT type",
+  strategy: "form",
+  pct: 75,
+  idc: 0,                 // mm
+  material: "PLA",
+  le: 6.0,                // mm
+  load: "short",
+  sf: null,
+  dispUnits: "mm",
+  customScrew: null,
+  customMaterial: null,
+  snapshot: null,         // set from import when table version differs
+  flagSnapshot: false
+};
+
+function $(id){ return document.getElementById(id); }
+
+function segValue(seg){
+  var b = seg.querySelector('button[aria-pressed="true"]');
+  return b ? b.getAttribute("data-val") : null;
+}
+function setSeg(seg, val){
+  seg.querySelectorAll("button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-val") === val ? "true" : "false");
+  });
+}
+
+// resolve the active screw object from state (catalogue or custom)
+function activeScrew(){
+  if (STATE.screwType === "custom") return STATE.customScrew;
+  return CATALOGUE.find(function(x){ return x.label === STATE.screwLabel; }) || null;
+}
+// resolve the active material (catalogue or custom), honouring an import snapshot
+function activeMaterial(){
+  if (STATE.material === "__custom__") return STATE.customMaterial;
+  var m = DATA.materials.find(function(x){ return x.name === STATE.material; });
+  if (!m) return null;
+  // §11.2 pullout uses the single (in-plane == interlayer) value
+  return { name: m.name, tau_shear: m.tau_shear_interlayer,
+           creep_derate_sustained: m.creep_derate_sustained, source: m.source };
+}
+
+// build the size dropdown from screwType + catalogue units (§3 selector 1)
+function populateSizes(){
+  var sel = $("sizeSel");
+  sel.innerHTML = "";
+  if (STATE.screwType === "custom"){
+    var o = document.createElement("option");
+    o.textContent = STATE.customScrew ? (STATE.customScrew.label || "Custom screw") : "Define custom screw…";
+    sel.appendChild(o);
+    return;
+  }
+  var list = CATALOGUE.filter(function(x){
+    return x.class === STATE.screwType && x.units === STATE.catUnits;
+  });
+  list.forEach(function(x){
+    var o = document.createElement("option");
+    o.value = x.label; o.textContent = x.label;
+    sel.appendChild(o);
+  });
+  if (list.length){
+    if (!list.some(function(x){ return x.label === STATE.screwLabel; }))
+      STATE.screwLabel = list[0].label;
+    sel.value = STATE.screwLabel;
+  }
+}
+
+function populateMaterials(){
+  var sel = $("matSel");
+  sel.innerHTML = "";
+  DATA.materials.forEach(function(m){
+    var o = document.createElement("option");
+    o.value = m.name; o.textContent = m.name; sel.appendChild(o);
+  });
+  var oc = document.createElement("option");
+  oc.value = "__custom__"; oc.textContent = "Custom…"; sel.appendChild(oc);
+  sel.value = STATE.material;
+}
+
+// §4.3 custom screw entry (no dedicated UI panel — gather via prompt, keeps design intact)
+function defineCustomScrew(){
+  var cu = STATE.catUnits;                 // interpret entry in catalogue units
+  var toMm = function(v){ return cu === "english" ? v * MM_PER_IN : v; };
+  var u = cu === "english" ? "in" : "mm";
+  var prev = STATE.customScrew;
+  function ask(label, def){
+    var r = window.prompt("Custom screw — " + label + " (" + u + "):", def);
+    return r === null ? null : parseFloat(r);
+  }
+  var dM = ask("major Ø", prev ? (cu==="english"? (prev.d_major/MM_PER_IN):prev.d_major).toFixed(4) : "3");
+  if (dM === null) return false;
+  var p  = ask("pitch", prev ? (cu==="english"? (prev.pitch/MM_PER_IN):prev.pitch).toFixed(4) : "0.5");
+  if (p === null) return false;
+  var dR = ask("root (minor) Ø", prev ? (cu==="english"? (prev.d_root/MM_PER_IN):prev.d_root).toFixed(4) : "2.387");
+  if (dR === null) return false;
+  var ta = window.prompt("Custom screw — thread included angle (deg):", prev ? String(prev.thread_angle) : "60");
+  if (ta === null) return false;
+  ta = parseFloat(ta);
+  var strat = segValue($("threadAction")) || "form";
+  var ffDef = DATA.form_factors[strat === "cut" ? "un_60" : "forming"];
+  var ff = window.prompt("Custom screw — form factor f_form (default " + ffDef + " for " + strat + "):", prev ? String(prev.form_factor) : String(ffDef));
+  if (ff === null) return false;
+  ff = parseFloat(ff);
+  STATE.customScrew = {
+    label: "Custom", units: cu, class: "custom",
+    d_major: toMm(dM), pitch: toMm(p), d_root: toMm(dR),
+    thread_angle: ta, form_factor: ff, mfr_recommended_hole: null
+  };
+  return true;
+}
+
+// §11.4 custom material entry (independent MPa/psi selector via prompt)
+function defineCustomMaterial(){
+  var unit = window.confirm("Enter custom shear strength in MPa?\n\nOK = MPa,  Cancel = psi") ? "MPa" : "psi";
+  var raw = window.prompt("Custom material — shear strength (" + unit + "):",
+                          STATE.customMaterial ? String(unit==="psi"? (STATE.customMaterial.tau_shear*PSI_PER_MPA).toFixed(0) : STATE.customMaterial.tau_shear) : "");
+  if (raw === null) return false;
+  var v = parseFloat(raw);
+  if (!(v > 0)) return false;
+  var tau = unit === "psi" ? v / PSI_PER_MPA : v;
+  var cd = window.prompt("Custom material — sustained creep derate (0–1, default 0.60):",
+                         STATE.customMaterial ? String(STATE.customMaterial.creep_derate_sustained) : "0.60");
+  if (cd === null) cd = "0.60";
+  cd = parseFloat(cd); if (!(cd > 0 && cd <= 1)) cd = 0.60;
+  STATE.customMaterial = { name: "Custom", tau_shear: tau, creep_derate_sustained: cd,
+                           source: "user-entered (" + unit + ")" };
+  return true;
+}
+
+/* ------------------------------------------------------------
+   Master recompute → render.  Reads STATE, runs the engine,
+   writes every readout, drawing label, and warning.
+   ------------------------------------------------------------ */
+var LAST = { g: null, sr: null, screw: null, mat: null };
+
+function recompute(){
+  var screw = activeScrew();
+  clearMsgs($("geomwarn"));
+  clearMsgs($("strengthwarn"));
+
+  if (!screw){
+    setSpecDashes();
+    return;
+  }
+
+  // §13 step 1–2: canonicalise + select strategy
+  var f_form = screw.form_factor;
+  var geoIn = {
+    d_major: screw.d_major, pitch: screw.pitch, d_root: screw.d_root,
+    thread_angle: screw.thread_angle, f_form: f_form, class: screw.class,
+    strategy: STATE.strategy, pct: STATE.pct, id_comp: STATE.idc
+  };
+
+  var g = computeGeometry(geoIn);
+  LAST.g = g; LAST.screw = screw;
+
+  // fastener reference block
+  $("refMajor").innerHTML  = cell(screw.d_major);
+  $("refRoot").innerHTML   = cell(screw.d_root);
+  $("refPitch").innerHTML  = cell(screw.pitch);
+  $("refForm").textContent = f_form.toFixed(2);
+
+  // §10.1 hard error blocks the geometry outputs
+  if (g.errors && g.errors.length){
+    g.errors.forEach(function(e){ addMsg($("geomwarn"), e.sev, e.msg); });
+    setGeomDashes();
+    setStrengthLocked();
+    return;
+  }
+
+  renderGeometry(screw, g);
+  g.warnings.forEach(function(w){ addMsg($("geomwarn"), w.sev, w.msg); });
+
+  // ---- §8 optional strength path, gated on safety factor ----
+  var mat = activeMaterial();
+  var sfOn = STATE.sf !== null && STATE.sf > 0;
+  $("captag").textContent = sfOn ? ("safety factor " + STATE.sf) : "awaiting safety factor";
+  $("lockedstate").hidden = sfOn;
+  $("resultstate").hidden = !sfOn;
+
+  if (!sfOn || !mat){
+    if (sfOn && !mat) addMsg($("strengthwarn"), "amber", "Select or define a material to estimate strength.");
+    LAST.sr = null; LAST.mat = mat;
+    renderWall(g, null, mat);
+    return;
+  }
+
+  var strIn = {
+    d_major: screw.d_major, pitch: screw.pitch, f_form: f_form,
+    driveClass: screw.class === "custom" ? (STATE.strategy === "cut" ? "machine" : "forming") : screw.class,
+    L_entered: STATE.le, load: STATE.load, sf: STATE.sf
+  };
+  var sr = computeStrength(strIn, g, mat);
+  LAST.sr = sr; LAST.mat = mat;
+
+  renderStrength(sr);
+  renderWall(g, sr, mat);
+  sr.warnings.forEach(function(w){ addMsg($("strengthwarn"), w.sev, w.msg); });
+}
+
+function renderGeometry(screw, g){
+  $("geomUnitsTag").textContent = unitLabel();
+  $("outHole").innerHTML     = cell(g.D_final);
+  $("outRTD").innerHTML      = cell(g.rtd, true);            // §3.1 round UP
+  $("outChamfer").innerHTML  = cell(g.chamfer_dia);
+  $("outLeadin").innerHTML   = cell(g.leadin_len);
+  $("outSlotW").innerHTML    = cell(g.width);
+  $("outSlotDepth").innerHTML= cell(g.depth);
+  $("outCircPct").innerHTML  = (g.frac * 100).toFixed(1) + '<span class="u">%</span>';
+  $("outWall").innerHTML     = cell(g.t_geometric);
+
+  // drawing labels
+  var fb = fmtLen(g.D_final);
+  $("svgBore").textContent  = "Ø " + fb.num;
+  $("svgSlotW").textContent = "slot " + fmtLen(g.width).num + " w";
+  $("svgSlotD").textContent = fmtLen(g.depth).num + " deep";
+
+  // §9.3 manufacturer slider marker
+  updateMfrMark(screw);
+}
+
+function renderStrength(sr){
+  $("resPullout").innerHTML = sigFigs(sr.F_pullout, 3) + '<span class="u">N</span>';
+  $("resStrip").innerHTML   = sigFigs(sr.T_strip / 1000, 3) + '<span class="u">N·m</span>';
+  $("resDrive").innerHTML   = sigFigs(sr.T_drive / 1000, 3) + '<span class="u">N·m</span>';
+  $("resRatio").innerHTML   = sigFigs(sr.ratio, 3) + '<span class="u">: 1</span>';
+  $("resInstall").innerHTML = sigFigs(sr.T_install / 1000, 3) + '<span class="u">N·m</span>';
+  $("resArea").innerHTML    = sigFigs(Math.max(sr.A_s, 0), 3) + '<span class="u">mm²</span>';
+}
+
+function renderWall(g, sr, mat){
+  $("wallGeom").innerHTML      = cell(g.t_geometric);
+  $("wallSlotFloor").innerHTML = cell(g.depth);
+  $("wallMfgMin").innerHTML    = cell(0.40);
+  if (sr && mat){
+    $("wallReq").innerHTML = cell(sr.t_strength);
+    $("wallReq").style.color = "";
+    var tf = fmtShear(mat.tau_shear);
+    $("wallShear").innerHTML = tf;
+    $("wallShear").style.color = "";
+  } else {
+    $("wallReq").innerHTML = "—"; $("wallReq").style.color = "var(--ink-light)";
+    $("wallShear").innerHTML = "—"; $("wallShear").style.color = "var(--ink-light)";
+  }
+}
+
+function fmtShear(mpa){
+  if (STATE.dispUnits === "in")
+    return sigFigs(mpa * PSI_PER_MPA, 3) + '<span class="u">psi</span>';
+  return sigFigs(mpa, 3) + '<span class="u">MPa</span>';
+}
+
+function updateMfrMark(screw){
+  var mark = $("mfrMark");
+  var mfr = screw.mfr_recommended_hole;
+  // marker only meaningful for the volume-displacement (forming/wood) model
+  if (mfr && STATE.strategy === "form" && mfr > screw.d_root && mfr < screw.d_major){
+    var d2 = screw.d_major * screw.d_major, r2 = screw.d_root * screw.d_root;
+    var pctMfr = 100 * (d2 - mfr * mfr) / (d2 - r2);
+    var clamped = Math.max(50, Math.min(100, pctMfr));
+    mark.style.left = ((clamped - 50) / 50 * 100).toFixed(1) + "%";
+    $("mfrMarkLabel").textContent = "MFR " + Math.round(pctMfr) + "%";
+    mark.hidden = false;
+  } else {
+    mark.hidden = true;
+  }
+}
+
+function setGeomDashes(){
+  ["outHole","outRTD","outChamfer","outLeadin","outSlotW","outSlotDepth","outCircPct","outWall"]
+    .forEach(function(id){ $(id).innerHTML = "—"; });
+  $("svgBore").textContent = "Ø —";
+}
+function setStrengthLocked(){
+  $("lockedstate").hidden = false; $("resultstate").hidden = true;
+  $("captag").textContent = "awaiting safety factor";
+  ["wallReq","wallShear"].forEach(function(id){ $(id).innerHTML = "—"; $(id).style.color = "var(--ink-light)"; });
+}
+function setSpecDashes(){ setGeomDashes(); setStrengthLocked(); }
+
+/* ---- message helpers (reuse the existing .msg design system) ---- */
+function clearMsgs(box){ box.innerHTML = ""; }
+function addMsg(box, sev, text){
+  var lbl = sev === "red" ? "Stop" : (sev === "amber" ? "Check" : "Note");
+  var cls = sev === "red" ? "msg-red" : (sev === "amber" ? "msg-amber" : "msg-info");
+  var d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.innerHTML = '<span class="lbl">' + lbl + '</span><span>' + text + '</span>';
+  box.appendChild(d);
+}
+
+/* ============================================================
+   §12  SESSION EXPORT / IMPORT
+   ============================================================ */
+function snapshotValues(){
+  // §12.3 embed the ACTUAL numeric values used
+  var screw = LAST.screw, mat = LAST.mat;
+  return {
+    table_version: DATA.table_version, table_date: DATA.table_date,
+    f_form: screw ? screw.form_factor : null,
+    tau_shear: mat ? mat.tau_shear : null,
+    creep_derate: LAST.sr ? LAST.sr.creep : null,
+    drive_coeff: screw ? (DATA.drive_coeff[screw.class] || null) : null
+  };
+}
+function serialize(){
+  return {
+    app_version: APP_VERSION,
+    screwType: STATE.screwType, catUnits: STATE.catUnits, screwLabel: STATE.screwLabel,
+    strategy: STATE.strategy, pct: STATE.pct, idc_mm: STATE.idc,
+    material: STATE.material, le_mm: STATE.le, load: STATE.load, sf: STATE.sf,
+    dispUnits: STATE.dispUnits,
+    customScrew: STATE.customScrew, customMaterial: STATE.customMaterial,
+    snapshot: snapshotValues()
+  };
+}
+function applyState(o){
+  if (!o) return;
+  STATE.screwType   = o.screwType   || STATE.screwType;
+  STATE.catUnits    = o.catUnits    || STATE.catUnits;
+  STATE.screwLabel  = o.screwLabel  || STATE.screwLabel;
+  STATE.strategy    = o.strategy    || STATE.strategy;
+  STATE.pct         = typeof o.pct === "number" ? o.pct : STATE.pct;
+  STATE.idc         = typeof o.idc_mm === "number" ? o.idc_mm : STATE.idc;
+  STATE.material    = o.material    || STATE.material;
+  STATE.le          = typeof o.le_mm === "number" ? o.le_mm : STATE.le;
+  STATE.load        = o.load        || STATE.load;
+  STATE.sf          = (o.sf === null || typeof o.sf === "number") ? o.sf : STATE.sf;
+  STATE.dispUnits   = o.dispUnits   || STATE.dispUnits;
+  STATE.customScrew = o.customScrew || STATE.customScrew;
+  STATE.customMaterial = o.customMaterial || STATE.customMaterial;
+
+  // §12.3 version mismatch → keep embedded values, flag it
+  STATE.flagSnapshot = false;
+  if (o.snapshot && o.snapshot.table_version && o.snapshot.table_version !== DATA.table_version){
+    STATE.flagSnapshot = true;
+    if (STATE.material !== "__custom__" && o.snapshot.tau_shear != null){
+      STATE.material = "__custom__";
+      STATE.customMaterial = { name: "Imported (" + o.snapshot.table_version + ")",
+        tau_shear: o.snapshot.tau_shear,
+        creep_derate_sustained: o.snapshot.creep_derate != null ? o.snapshot.creep_derate : 0.60,
+        source: "snapshot from table " + o.snapshot.table_version };
     }
+  }
+  syncControlsFromState();
+  recompute();
+  if (STATE.flagSnapshot)
+    addMsg($("strengthwarn"), "amber",
+      "Loaded session used shear table " + o.snapshot.table_version +
+      "; running table is " + DATA.table_version + ". Embedded values are being used to reproduce the original numbers.");
+}
+
+function download(name, text, type){
+  var blob = new Blob([text], { type: type || "application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function saveFile(){
+  download("screw-hole-session.json", JSON.stringify(serialize(), null, 2));
+}
+function openFile(){ $("fileInput").click(); }
+function onFilePicked(e){
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try { applyState(JSON.parse(r.result)); }
+    catch (err){ window.alert("Could not read session file: " + err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+}
+function copyLink(){
+  var payload = btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
+  var url = location.origin + location.pathname + "#s=" + payload;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(
+      function(){ flashSession("link copied"); },
+      function(){ window.prompt("Copy this link:", url); });
+  } else {
+    window.prompt("Copy this link:", url);
+  }
+  try { history.replaceState(null, "", "#s=" + payload); } catch (e){}
+}
+function loadFromHash(){
+  var h = location.hash;
+  if (h && h.indexOf("#s=") === 0){
+    try {
+      var json = decodeURIComponent(escape(atob(h.slice(3))));
+      applyState(JSON.parse(json));
+      return true;
+    } catch (e){ /* ignore malformed hash */ }
+  }
+  return false;
+}
+function newSession(){
+  location.hash = "";
+  STATE.customScrew = null; STATE.customMaterial = null; STATE.flagSnapshot = false;
+  applyState({
+    screwType: "forming", catUnits: "metric", screwLabel: "M3 × 0.50 — Delta PT type",
+    strategy: "form", pct: 75, idc_mm: 0, material: "PLA", le_mm: 6.0,
+    load: "short", sf: null, dispUnits: STATE.dispUnits
+  });
+}
+var flashTimer = null;
+function flashSession(txt){
+  var el = $("sessionName"); var prev = el.textContent;
+  el.textContent = txt;
+  if (flashTimer) clearTimeout(flashTimer);
+  flashTimer = setTimeout(function(){ el.textContent = "untitled"; }, 1500);
+}
+
+/* ============================================================
+   Reflect STATE back onto the controls (after import / init)
+   ============================================================ */
+function syncControlsFromState(){
+  $("screwType").value = STATE.screwType;
+  setSeg($("catUnits"), STATE.catUnits);
+  setSeg($("threadAction"), STATE.strategy);
+  setSeg($("loadDur"), STATE.load);
+  setSeg($("dispUnits"), STATE.dispUnits);
+  populateSizes();
+  populateMaterials();
+  $("matSel").value = STATE.material;
+  $("pct").value = STATE.pct;
+  $("pctval").innerHTML = STATE.pct + '<span class="pc">%</span>';
+  $("pctwarn").hidden = STATE.pct <= 75;
+  $("idc").value = (STATE.dispUnits === "in" ? STATE.idc / MM_PER_IN : STATE.idc).toFixed(STATE.dispUnits === "in" ? 4 : 2);
+  $("idcUnit").textContent = unitLabel();
+  $("le").value = (STATE.dispUnits === "in" ? STATE.le / MM_PER_IN : STATE.le).toFixed(STATE.dispUnits === "in" ? 3 : 2);
+  $("leUnit").textContent = unitLabel();
+  $("sf").value = STATE.sf == null ? "" : STATE.sf;
+  $("tableTag").textContent = DATA.table_version + " · " + DATA.table_date;
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+function readInputMm(id){
+  var v = parseFloat($(id).value);
+  if (isNaN(v)) return 0;
+  return STATE.dispUnits === "in" ? v * MM_PER_IN : v;
+}
+
+// generic segmented-control behaviour (aria + relief show/hide preserved)
+document.querySelectorAll(".seg").forEach(function(seg){
+  seg.addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    setSeg(seg, b.getAttribute("data-val") || "");
+    // legacy hole-style toggle (drawing only, no recompute needed)
+    if (seg.id === "styleseg"){
+      var show = b.dataset.style === "relief";
+      document.querySelectorAll(".reliefonly").forEach(function(g){ g.style.display = show ? "" : "none"; });
+      return;
+    }
+    handleSeg(seg);
   });
 });
 
-// Thread engagement slider
-var pct = document.getElementById('pct');
-var pctval = document.getElementById('pctval');
-var pctwarn = document.getElementById('pctwarn');
-function syncPct(){
-  pctval.innerHTML = pct.value + '<span class="pc">%</span>';
-  pctwarn.hidden = Number(pct.value) <= 75;
+function handleSeg(seg){
+  switch (seg.id){
+    case "catUnits":
+      STATE.catUnits = segValue(seg);
+      if (STATE.screwType !== "custom"){ populateSizes(); STATE.screwLabel = $("sizeSel").value; }
+      recompute(); break;
+    case "threadAction":
+      STATE.strategy = segValue(seg); recompute(); break;
+    case "loadDur":
+      STATE.load = segValue(seg); recompute(); break;
+    case "dispUnits":
+      onDispUnitsChange(); break;
+  }
 }
-pct.addEventListener('input', syncPct);
-syncPct();
 
-// Safety factor gates the results
-var sf = document.getElementById('sf');
-sf.addEventListener('input', function(){
-  var on = sf.value !== '' && Number(sf.value) > 0;
-  document.getElementById('lockedstate').hidden = on;
-  document.getElementById('resultstate').hidden = !on;
-  document.getElementById('captag').textContent = on ? 'safety factor ' + sf.value : 'awaiting safety factor';
+function onDispUnitsChange(){
+  var prev = STATE.dispUnits;
+  var next = segValue($("dispUnits"));
+  if (next === prev) return;
+  // convert the two unit-bearing inputs so the physical value is preserved
+  STATE.idc = readInputMm("idc");
+  STATE.le  = readInputMm("le");
+  STATE.dispUnits = next;
+  $("idc").value = (next === "in" ? STATE.idc / MM_PER_IN : STATE.idc).toFixed(next === "in" ? 4 : 2);
+  $("le").value  = (next === "in" ? STATE.le / MM_PER_IN : STATE.le).toFixed(next === "in" ? 3 : 2);
+  $("idcUnit").textContent = unitLabel();
+  $("leUnit").textContent  = unitLabel();
+  recompute();
+}
+
+// screw class
+$("screwType").addEventListener("change", function(){
+  STATE.screwType = this.value;
+  if (STATE.screwType === "custom"){
+    if (!STATE.customScrew){ if (!defineCustomScrew()){ this.value = "forming"; STATE.screwType = "forming"; } }
+    // strategy stays user-controlled in custom mode
+  } else {
+    // §4 auto-set the cut/form flag from the class default
+    STATE.strategy = (STATE.screwType === "machine") ? "cut" : "form";
+    setSeg($("threadAction"), STATE.strategy);
+  }
+  populateSizes();
+  if (STATE.screwType !== "custom") STATE.screwLabel = $("sizeSel").value;
+  recompute();
 });
+
+$("sizeSel").addEventListener("change", function(){
+  if (STATE.screwType === "custom"){ defineCustomScrew(); populateSizes(); }
+  else { STATE.screwLabel = this.value; }
+  recompute();
+});
+
+$("matSel").addEventListener("change", function(){
+  if (this.value === "__custom__"){
+    if (!defineCustomMaterial()){ this.value = STATE.material === "__custom__" ? "PLA" : STATE.material; return; }
+  }
+  STATE.material = this.value;
+  recompute();
+});
+
+// thread engagement slider
+$("pct").addEventListener("input", function(){
+  STATE.pct = Number(this.value);
+  $("pctval").innerHTML = this.value + '<span class="pc">%</span>';
+  $("pctwarn").hidden = STATE.pct <= 75;   // §10.2 red warning above 75 %
+  recompute();
+});
+
+$("idc").addEventListener("input", function(){ STATE.idc = readInputMm("idc"); recompute(); });
+$("le").addEventListener("input", function(){ STATE.le = readInputMm("le"); recompute(); });
+
+// safety factor gates the whole stress path (§8)
+$("sf").addEventListener("input", function(){
+  STATE.sf = (this.value !== "" && Number(this.value) > 0) ? Number(this.value) : null;
+  recompute();
+});
+
+// export / session actions
+$("btnSave").addEventListener("click", saveFile);
+$("btnOpen").addEventListener("click", openFile);
+$("fileInput").addEventListener("change", onFilePicked);
+$("btnCopyLink").addEventListener("click", copyLink);
+$("btnPrint").addEventListener("click", function(){ window.print(); });
+$("btnNew").addEventListener("click", newSession);
+
+// ---- boot ----
+(function init(){
+  populateMaterials();
+  populateSizes();
+  syncControlsFromState();
+  if (!loadFromHash()) recompute();
+})();
 </script>
 </body>
 </html>
