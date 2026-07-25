@@ -1,4 +1,21 @@
 <!DOCTYPE html>
+<!--
+  FDM Screw Hole Calculator
+  Copyright (C) 2026 ChrisRay97
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -339,6 +356,9 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 }
 .notes ol{margin:0;padding-left:20px;columns:2;column-gap:28px;}
 .notes li{font-size:10.5px;color:var(--ink-mid);margin-bottom:5px;line-height:1.4;break-inside:avoid;}
+.notes .license{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--rule-hair);
+  font-size:9.5px;color:var(--ink-light);line-height:1.5;}
+.notes .license a{color:var(--dye);}
 
 /* ============================================================
    RESPONSIVE
@@ -799,6 +819,10 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
       <li>Geometry covers the threaded part only. Clearance holes and head recesses in the mating part are not calculated.</li>
       <li>Shear data version and the exact values used are saved with the session file.</li>
     </ol>
+    <p class="license">
+      &copy; 2026 ChrisRay97. Licensed under the
+      <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License v3</a>.
+    </p>
   </div>
 </div>
 
