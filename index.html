@@ -146,10 +146,11 @@ select{cursor:pointer;}
   width:210px;background:var(--ink);color:var(--paper-card);
   font-family:var(--sans);font-size:10.5px;font-weight:400;letter-spacing:normal;
   text-transform:none;line-height:1.4;padding:7px 9px;border-radius:2px;
+  white-space:normal;
   opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30;
 }
 .field > label .tt .bubble::after{
-  content:"";position:absolute;top:100%;left:50%;transform:translateX(-70%);
+  content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
   border:5px solid transparent;border-top-color:var(--ink);
 }
 .field > label .tt:hover .bubble,.field > label .tt:focus-visible .bubble{
@@ -370,7 +371,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 <header class="titleblock">
   <div class="tb-ident">
     <h1>Screw Hole Calculator</h1>
-    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.2.0</div>
+    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.2.1</div>
   </div>
   <div class="tb-meta">
     <div class="tb-cell"><label>Session</label><div class="val" id="sessionName">untitled</div></div>
