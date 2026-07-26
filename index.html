@@ -406,7 +406,6 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     <button class="btn" id="btnNew"><span class="ic">⌂</span>New</button>
     <button class="btn" id="btnOpen"><span class="ic">↥</span>Open file</button>
     <button class="btn" id="btnSave"><span class="ic">↧</span>Save file</button>
-    <button class="btn" id="btnCopyLink"><span class="ic">⛓</span>Copy link</button>
     <button class="btn btn-primary" id="btnPrint"><span class="ic">⎙</span>Print / PDF</button>
   </div>
   <input type="file" id="fileInput" accept="application/json,.json" hidden>
@@ -836,7 +835,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 
 var MM_PER_IN = 25.4;
 var PSI_PER_MPA = 145.0377;
-var APP_VERSION = "0.1";
+var APP_VERSION = "0.2.1";
 
 /* ------------------------------------------------------------
    §11 / §4.2  Externalised, versioned data table.
@@ -1131,6 +1130,7 @@ var STATE = {
   load: "short",
   sf: null,
   dispUnits: "mm",
+  sessionName: null,      // from the loaded filename; drives the title block + save name
   customScrew: null,
   customMaterial: null,
   snapshot: null,         // set from import when table version differs
@@ -1482,57 +1482,38 @@ function download(name, text, type){
   document.body.removeChild(a); URL.revokeObjectURL(url);
 }
 function saveFile(){
-  download("screw-hole-session.json", JSON.stringify(serialize(), null, 2));
+  // A named session saves back under its own name; an untitled one gets the default.
+  var name = STATE.sessionName || "screw-hole-session";
+  download(name + ".json", JSON.stringify(serialize(), null, 2));
 }
 function openFile(){ $("fileInput").click(); }
 function onFilePicked(e){
   var f = e.target.files[0]; if (!f) return;
   var r = new FileReader();
   r.onload = function(){
-    try { applyState(JSON.parse(r.result)); }
+    try {
+      applyState(JSON.parse(r.result));
+      setSessionName(f.name.replace(/\.json$/i, ""));   // title block follows the file
+    }
     catch (err){ window.alert("Could not read session file: " + err.message); }
   };
   r.readAsText(f);
   e.target.value = "";
 }
-function copyLink(){
-  var payload = btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
-  var url = location.origin + location.pathname + "#s=" + payload;
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(url).then(
-      function(){ flashSession("link copied"); },
-      function(){ window.prompt("Copy this link:", url); });
-  } else {
-    window.prompt("Copy this link:", url);
-  }
-  try { history.replaceState(null, "", "#s=" + payload); } catch (e){}
-}
-function loadFromHash(){
-  var h = location.hash;
-  if (h && h.indexOf("#s=") === 0){
-    try {
-      var json = decodeURIComponent(escape(atob(h.slice(3))));
-      applyState(JSON.parse(json));
-      return true;
-    } catch (e){ /* ignore malformed hash */ }
-  }
-  return false;
-}
 function newSession(){
-  location.hash = "";
   STATE.customScrew = null; STATE.customMaterial = null; STATE.flagSnapshot = false;
+  setSessionName(null);
   applyState({
     screwType: "forming", catUnits: "metric", screwLabel: "M3 × 0.50 — Delta PT type",
     strategy: "form", pct: 75, idc_mm: 0, material: "PLA", le_mm: 6.0,
     load: "short", sf: null, dispUnits: STATE.dispUnits
   });
 }
-var flashTimer = null;
-function flashSession(txt){
-  var el = $("sessionName"); var prev = el.textContent;
-  el.textContent = txt;
-  if (flashTimer) clearTimeout(flashTimer);
-  flashTimer = setTimeout(function(){ el.textContent = "untitled"; }, 1500);
+// Title-block session name. Set from the loaded file, cleared on a new session.
+// Deliberately NOT serialized — the file on disk is the source of truth for the name.
+function setSessionName(name){
+  STATE.sessionName = name || null;
+  $("sessionName").textContent = STATE.sessionName || "untitled";
 }
 
 /* ============================================================
@@ -1663,7 +1644,6 @@ $("sf").addEventListener("input", function(){
 $("btnSave").addEventListener("click", saveFile);
 $("btnOpen").addEventListener("click", openFile);
 $("fileInput").addEventListener("change", onFilePicked);
-$("btnCopyLink").addEventListener("click", copyLink);
 $("btnPrint").addEventListener("click", function(){ window.print(); });
 $("btnNew").addEventListener("click", newSession);
 
@@ -1672,7 +1652,7 @@ $("btnNew").addEventListener("click", newSession);
   populateMaterials();
   populateSizes();
   syncControlsFromState();
-  if (!loadFromHash()) recompute();
+  recompute();
 })();
 </script>
 </body>
