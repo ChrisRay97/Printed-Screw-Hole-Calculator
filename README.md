@@ -1,6 +1,6 @@
 # FDM Screw Hole Calculator
 
-**Version 0.2.1**
+**Version 0.3.0**
 
 A single-file, portable web calculator for designing self-threading screw holes in FDM 3D-printed parts.
 

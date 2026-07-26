@@ -391,7 +391,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 <header class="titleblock">
   <div class="tb-ident">
     <h1>Screw Hole Calculator</h1>
-    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.2.1</div>
+    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.3.0</div>
   </div>
   <div class="tb-meta">
     <div class="tb-cell"><label>Session</label><div class="val" id="sessionName">untitled</div></div>
@@ -514,13 +514,13 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     <!-- ---- COL 2: DRAWING ---- -->
     <div class="col-draw">
       <div class="panel">
-        <div class="panel-head">Hole geometry <span class="tag">not to scale</span></div>
+        <div class="panel-head">Hole geometry <span class="tag" id="scaleTag">drawn to scale</span></div>
 
         <div class="field">
           <label>Hole style</label>
           <div class="seg" role="group" aria-label="Hole style" id="styleseg">
-            <button data-val="relief" data-style="relief" aria-pressed="true">Three reliefs</button>
-            <button data-val="plain" data-style="plain" aria-pressed="false">Plain round</button>
+            <button data-val="relief" aria-pressed="true">Reliefs</button>
+            <button data-val="plain" aria-pressed="false">Round</button>
           </div>
         </div>
 
@@ -538,127 +538,10 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
               </pattern>
             </defs>
 
-            <!-- ============ SECTION VIEW ============ -->
-            <g>
-              <text x="20" y="20" font-family="ui-monospace,monospace" font-size="10"
-                    letter-spacing="1.4" fill="#8A8F88">SECTION A—A</text>
-
-              <!-- part body with cut hatch -->
-              <path d="M60,38 H300 V232 H60 Z" fill="url(#hatch)" stroke="none"/>
-              <!-- hole void knocked out (drawn as paper over hatch) -->
-              <path d="M148,38
-                       L160,50
-                       L160,74
-                       L172,110
-                       L172,196
-                       L180,214
-                       L180,214
-                       L212,214
-                       L220,196
-                       L220,110
-                       L232,74
-                       L232,50
-                       L244,38 Z"
-                    fill="#FBFBF9" stroke="none"/>
-              <!-- part outline -->
-              <path d="M60,38 H148" fill="none" stroke="#1E211F" stroke-width="1.6"/>
-              <path d="M244,38 H300" fill="none" stroke="#1E211F" stroke-width="1.6"/>
-              <path d="M60,38 V232 H300 V38" fill="none" stroke="#1E211F" stroke-width="1.6"/>
-              <!-- hole profile -->
-              <path d="M148,38 L160,50 L172,110 L172,196 L196,214 L220,196 L220,110 L232,50 L244,38"
-                    fill="none" stroke="#1E211F" stroke-width="1.6" stroke-linejoin="round"/>
-              <!-- centreline -->
-              <path d="M196,26 V246" stroke="#1B4965" stroke-width=".9"
-                    stroke-dasharray="14 3 3 3" opacity=".85"/>
-
-              <!-- feature callouts -->
-              <g font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" letter-spacing=".4">
-                <path d="M244,44 L286,30" stroke="#8A8F88" stroke-width=".8"/>
-                <text x="290" y="29">45° chamfer</text>
-                <path d="M232,62 L286,52" stroke="#8A8F88" stroke-width=".8"/>
-                <text x="290" y="52">lead-in, 3 × pitch</text>
-                <path d="M220,150 L286,150" stroke="#8A8F88" stroke-width=".8"/>
-                <text x="290" y="147">bore Ø D</text>
-                <text x="290" y="158" fill="#8A8F88">relief slot floor shown dashed</text>
-                <path d="M210,205 L286,196" stroke="#8A8F88" stroke-width=".8"/>
-                <text x="290" y="195">conical base</text>
-              </g>
-
-              <!-- relief slot floor, dashed -->
-              <g class="reliefonly">
-                <path d="M164,110 V196" stroke="#9B2F26" stroke-width="1" stroke-dasharray="4 3"/>
-                <path d="M228,110 V196" stroke="#9B2F26" stroke-width="1" stroke-dasharray="4 3"/>
-              </g>
-
-              <!-- engagement dimension -->
-              <g stroke="#1B4965" stroke-width=".9" fill="none">
-                <path d="M110,38 V214" marker-start="url(#arS)" marker-end="url(#ar)"/>
-                <path d="M104,38 H148" stroke-width=".7"/>
-                <path d="M104,214 H180" stroke-width=".7"/>
-              </g>
-              <text x="104" y="130" font-family="ui-monospace,monospace" font-size="9.5"
-                    fill="#1B4965" text-anchor="end">L</text>
-
-              <!-- wall dimension -->
-              <g stroke="#1B4965" stroke-width=".9" fill="none">
-                <path d="M60,252 H164" marker-start="url(#arS)" marker-end="url(#ar)"/>
-              </g>
-              <text x="112" y="266" font-family="ui-monospace,monospace" font-size="9.5"
-                    fill="#1B4965" text-anchor="middle">wall t</text>
-            </g>
-
-            <!-- ============ PLAN VIEW ============ -->
-            <g transform="translate(430,150)">
-              <text x="-60" y="-130" font-family="ui-monospace,monospace" font-size="10"
-                    letter-spacing="1.4" fill="#8A8F88">PLAN</text>
-
-              <!-- material field -->
-              <circle cx="0" cy="0" r="104" fill="url(#hatch)" opacity=".55"/>
-              <circle cx="0" cy="0" r="104" fill="none" stroke="#CDCFC8" stroke-width="1"/>
-
-              <!-- major dia reference -->
-              <circle cx="0" cy="0" r="72" fill="none" stroke="#8A8F88"
-                      stroke-width=".9" stroke-dasharray="5 4"/>
-
-              <!-- bore -->
-              <circle cx="0" cy="0" r="60" fill="#FBFBF9" stroke="#1E211F" stroke-width="1.6"/>
-
-              <!-- three reliefs at 120 deg -->
-              <g class="reliefonly" fill="#FBFBF9" stroke="#1E211F" stroke-width="1.5">
-                <rect x="-11" y="-88" width="22" height="34" rx="1"/>
-                <rect x="-11" y="-88" width="22" height="34" rx="1" transform="rotate(120)"/>
-                <rect x="-11" y="-88" width="22" height="34" rx="1" transform="rotate(240)"/>
-              </g>
-              <g class="reliefonly" stroke="#FBFBF9" stroke-width="2.6">
-                <path d="M-11,-59 H11"/>
-                <path d="M-11,-59 H11" transform="rotate(120)"/>
-                <path d="M-11,-59 H11" transform="rotate(240)"/>
-              </g>
-
-              <!-- centre marks -->
-              <path d="M-118,0 H118 M0,-118 V118" stroke="#1B4965" stroke-width=".9"
-                    stroke-dasharray="14 3 3 3" opacity=".85"/>
-
-              <!-- 120 deg callout -->
-              <text x="46" y="46" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A">3 × 120°</text>
-
-              <!-- bore dim -->
-              <g stroke="#1B4965" stroke-width=".9" fill="none">
-                <path d="M-60,128 H60" marker-start="url(#arS)" marker-end="url(#ar)"/>
-                <path d="M-60,64 V132" stroke-width=".6"/>
-                <path d="M60,64 V132" stroke-width=".6"/>
-              </g>
-              <text x="0" y="144" font-family="ui-monospace,monospace" font-size="9.5"
-                    fill="#1B4965" text-anchor="middle" id="svgBore">Ø 2.554</text>
-
-              <!-- slot width leader -->
-              <g class="reliefonly">
-                <path d="M11,-78 L74,-100" stroke="#8A8F88" stroke-width=".8" fill="none"/>
-                <text x="78" y="-100" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" id="svgSlotW">slot 0.73 w</text>
-                <path d="M0,-88 L74,-112" stroke="#8A8F88" stroke-width=".8" fill="none"/>
-                <text x="78" y="-112" font-family="ui-monospace,monospace" font-size="9" fill="#5A5F5A" id="svgSlotD">0.56 deep</text>
-              </g>
-            </g>
+            <!-- Both views are generated by drawHole() in the script below;
+                 every coordinate is derived from the computed geometry. -->
+            <g id="secLayer"></g>
+            <g id="planLayer"></g>
           </svg>
         </div>
       </div>
@@ -835,7 +718,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 
 var MM_PER_IN = 25.4;
 var PSI_PER_MPA = 145.0377;
-var APP_VERSION = "0.2.1";
+var APP_VERSION = "0.3.0";
 
 /* ------------------------------------------------------------
    §11 / §4.2  Externalised, versioned data table.
@@ -906,12 +789,12 @@ var CATALOGUE = [
   mk("5.0 mm wood",  "metric", "wood", 5.0, 2.00, 3.20, 45, 3.30),
 
   // ---- english machine, UNC/UNF (60°, form factor 0.50) ----
-  gz("#2-56",   "machine", 2, 56, 0.0628, 60),
-  gz("#4-40",   "machine", 4, 40, 0.0813, 60),
-  gz("#6-32",   "machine", 6, 32, 0.0997, 60),
-  gz("#8-32",   "machine", 8, 32, 0.1257, 60),
-  gz("#10-24",  "machine", 10, 24, 0.1389, 60),
-  gz("#10-32",  "machine", 10, 32, 0.1517, 60),
+  gz("#2-56",   2, 56, 0.0628, 60),
+  gz("#4-40",   4, 40, 0.0813, 60),
+  gz("#6-32",   6, 32, 0.0997, 60),
+  gz("#8-32",   8, 32, 0.1257, 60),
+  gz("#10-24",  10, 24, 0.1389, 60),
+  gz("#10-32",  10, 32, 0.1517, 60),
   mk('1/4"-20',  "english", "machine", 0.25*MM_PER_IN, MM_PER_IN/20, 0.1959*MM_PER_IN, 60),
 
   // ---- english forming (Plastite/PT type, 30°, form factor 0.38) ----
@@ -1016,8 +899,8 @@ function computeGeometry(s){
   }
 
   // §7 feature geometry
-  var chamfer_dia = s.d_major + 0.25 * s.pitch;
-  var leadin_len  = 3 * s.pitch;
+  var chamfer_dia = s.d_major + 0.5 * s.pitch;
+  var leadin_len  = 2 * s.pitch;
 
   // §9.1 geometric minimum wall — from the relief slot FLOOR (the deeper cut)
   var t_geometric = depth + 0.40;
@@ -1130,6 +1013,7 @@ var STATE = {
   load: "short",
   sf: null,
   dispUnits: "mm",
+  holeStyle: "relief",    // drawing only — "relief" | "plain"
   sessionName: null,      // from the loaded filename; drives the title block + save name
   customScrew: null,
   customMaterial: null,
@@ -1322,6 +1206,299 @@ function recompute(){
   sr.warnings.forEach(function(w){ addMsg($("strengthwarn"), w.sev, w.msg); });
 }
 
+/* ============================================================
+   HOLE DRAWING
+   Both views are generated from the computed geometry at ONE
+   shared scale k (viewBox units per mm).  Nothing below is
+   hardcoded to a particular screw: every coordinate is a model
+   dimension in mm multiplied by k.  Model origin for the
+   section is the hole axis at the part face; for the plan it is
+   the hole centre.
+   ============================================================ */
+var DRAW = {
+  sec:  { x0: 44, x1: 226, y0: 46, y1: 226, gut: 26 },  // section fit box + left dim gutter
+  tx:   238,                                   // section callout text column
+  plan: { cx: 452, cy: 146, r: 94, tx: 528 },  // plan centre, max radius, label column
+  ink:  "#1E211F", blue: "#1B4965", grey: "#8A8F88", hair: "#CDCFC8",
+  paper:"#FBFBF9", red:  "#9B2F26", mid:  "#5A5F5A",
+  mono: "ui-monospace,monospace"
+};
+
+function n1(v){ return (Math.round(v * 10) / 10).toString(); }
+function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+// small text helper — o: {size, fill, anchor, ls, weight}
+function tx(x, y, s, o){
+  o = o || {};
+  return '<text x="' + n1(x) + '" y="' + n1(y) + '" font-family="' + DRAW.mono +
+         '" font-size="' + (o.size || 9) + '" fill="' + (o.fill || DRAW.mid) + '"' +
+         (o.anchor ? ' text-anchor="' + o.anchor + '"' : '') +
+         (o.ls ? ' letter-spacing="' + o.ls + '"' : '') +
+         '>' + esc(s) + '</text>';
+}
+function ln(x1, y1, x2, y2, stroke, w, dash){
+  return '<path d="M' + n1(x1) + ',' + n1(y1) + ' L' + n1(x2) + ',' + n1(y2) +
+         '" fill="none" stroke="' + stroke + '" stroke-width="' + w + '"' +
+         (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+}
+
+/* ---- the model, in millimetres ------------------------------
+   Axial datum y = 0 is the part face; y grows into the part.
+   Radii are measured from the hole axis.                        */
+function holeModel(screw, g, relief){
+  var rb = g.D_final / 2;                        // bore (thread crest) radius
+  var rm = screw.d_major / 2;                    // major (thread root) radius
+  var rc = Math.max(g.chamfer_dia / 2, rm);      // chamfer entry radius
+  var chamfer = rc - rm;                         // 45° → axial depth == radial run
+  var lead1   = chamfer + g.leadin_len;          // lead-in cone ends here
+  var depthBore = Math.max(STATE.le, chamfer + 0.1);   // the depth as entered
+  // A hole shallower than chamfer + lead-in never reaches full bore: the cone is
+  // truncated part-way down and there is no straight threaded section.  Draw that
+  // honestly rather than clamping the depth up to something the user did not ask for.
+  var truncated = depthBore <= lead1;
+  var rEnd = truncated ? rm + (rb - rm) * (depthBore - chamfer) / g.leadin_len : rb;
+  var cone = rEnd;                               // 45° self-supporting conical base
+  var rf   = rb + (relief ? g.depth : 0);        // wall is measured from the slot floor
+  return {
+    rb: rb, rm: rm, rc: rc, pitch: screw.pitch, chamfer: chamfer, lead1: lead1,
+    depthBore: depthBore, cone: cone, rf: rf, truncated: truncated, rEnd: rEnd,
+    holeBottom: depthBore + cone,
+    W:  rf + g.t_geometric,                      // part half-width shown
+    Hp: depthBore + cone + g.t_geometric         // part thickness shown
+  };
+}
+
+/* One wall of the hole void, face → axis, as [radius, depth] pairs.
+   This is the hole as printed — a plain bore.  The thread is cut or formed
+   by the screw afterwards, so it is shown only as the major-Ø reference. */
+function sideVerts(m){
+  var v = [[m.rc, 0], [m.rm, m.chamfer]];
+  if (m.truncated){
+    v.push([m.rEnd, m.depthBore]);               // lead-in cut short of full bore
+  } else {
+    v.push([m.rb, m.lead1]);
+    v.push([m.rb, m.depthBore]);
+  }
+  v.push([0, m.holeBottom]);
+  return v;
+}
+
+/* ---- callout placement --------------------------------------
+   Leaders run from a feature anchor to a fixed text column.  The
+   label rows are pushed apart so they stay legible when the
+   drawing scale squeezes the features together.                 */
+function placeCallouts(items, ymin, ymax){
+  items.sort(function(a, b){ return a.y - b.y; });
+  var gap = 12, y = ymin;
+  items.forEach(function(it){ it.ly = Math.max(y, it.y); y = it.ly + gap; });
+  // if the stack overflows the bottom, walk it back up
+  var over = y - gap - ymax;
+  if (over > 0){
+    y = ymax;
+    for (var i = items.length - 1; i >= 0; i--){
+      items[i].ly = Math.min(y, items[i].ly);
+      y = items[i].ly - gap;
+    }
+  }
+  var s = "";
+  items.forEach(function(it){
+    s += '<path d="M' + n1(it.ax) + ',' + n1(it.ay) + ' L' + n1(DRAW.tx - 5) + ',' +
+         n1(it.ly - 3) + '" stroke="' + DRAW.grey + '" stroke-width=".8" fill="none"/>';
+    s += tx(DRAW.tx, it.ly, it.text, { fill: it.fill || DRAW.mid });
+  });
+  return s;
+}
+
+/* ============================ SECTION ======================== */
+function drawSection(m, g, k, relief){
+  var B = DRAW.sec;
+  var cx = B.x0 + B.gut + (B.x1 - B.x0 - B.gut) / 2;      // gutter reserved for the L dim
+  var ys = B.y0 + ((B.y1 - B.y0) - m.Hp * k) / 2;   // part top edge
+  var X  = function(r){ return cx + r * k; };
+  var Y  = function(y){ return ys + y * k; };
+  var left = X(-m.W), right = X(m.W), bot = Y(m.Hp);
+
+  var s = tx(B.x0 - 4, 24, "SECTION A—A", { size: 10, ls: 1.4, fill: DRAW.grey });
+
+  // part body, cut hatch
+  s += '<path d="M' + n1(left) + ',' + n1(Y(0)) + ' H' + n1(right) + ' V' + n1(bot) +
+       ' H' + n1(left) + ' Z" fill="url(#hatch)" stroke="none"/>';
+
+  // hole void — knocked out as paper over the hatch
+  var V = sideVerts(m), chain = [];
+  V.forEach(function(v){ chain.push(n1(X(v[0])) + "," + n1(Y(v[1]))); });
+  for (var i = V.length - 2; i >= 0; i--) chain.push(n1(X(-V[i][0])) + "," + n1(Y(V[i][1])));
+  s += '<path d="M' + chain.join(" L") + ' Z" fill="' + DRAW.paper + '" stroke="none"/>';
+
+  // hole profile (open at the mouth) + part outline broken at the mouth
+  s += '<path d="M' + chain.join(" L") + '" fill="none" stroke="' + DRAW.ink +
+       '" stroke-width="1.4" stroke-linejoin="round"/>';
+  s += '<path d="M' + n1(left) + ',' + n1(Y(0)) + ' H' + n1(X(-m.rc)) +
+       ' M' + n1(X(m.rc)) + ',' + n1(Y(0)) + ' H' + n1(right) +
+       ' M' + n1(left) + ',' + n1(Y(0)) + ' V' + n1(bot) + ' H' + n1(right) +
+       ' V' + n1(Y(0)) + '" fill="none" stroke="' + DRAW.ink + '" stroke-width="1.6"/>';
+
+  // major-Ø reference, dashed — where the screw's thread will reach.
+  // Same convention as the dashed circle in the plan view; not a drawn thread.
+  if (!m.truncated){
+    s += ln(X(m.rm), Y(m.chamfer), X(m.rm), Y(m.depthBore), DRAW.grey, .9, "5 4");
+    s += ln(X(-m.rm), Y(m.chamfer), X(-m.rm), Y(m.depthBore), DRAW.grey, .9, "5 4");
+  }
+
+  // relief slot floor, dashed — the deepest cut, and what the wall is measured from
+  if (relief && !m.truncated){
+    s += ln(X(m.rf), Y(m.lead1), X(m.rf), Y(m.depthBore), DRAW.red, 1, "4 3");
+    s += ln(X(-m.rf), Y(m.lead1), X(-m.rf), Y(m.depthBore), DRAW.red, 1, "4 3");
+  }
+
+  // centreline
+  s += '<path d="M' + n1(cx) + ',' + n1(Y(0) - 14) + ' V' + n1(bot + 14) +
+       '" stroke="' + DRAW.blue + '" stroke-width=".9" stroke-dasharray="14 3 3 3" opacity=".85"/>';
+
+  // engaged-depth dimension, left of the part
+  var xd = Math.max(B.x0 + 8, left - 14);
+  s += '<g stroke="' + DRAW.blue + '" stroke-width=".9" fill="none">' +
+       '<path d="M' + n1(xd) + ',' + n1(Y(0)) + ' V' + n1(Y(m.depthBore)) +
+       '" marker-start="url(#arS)" marker-end="url(#ar)"/>' +
+       '<path d="M' + n1(xd - 5) + ',' + n1(Y(0)) + ' H' + n1(left) + '" stroke-width=".7"/>' +
+       '<path d="M' + n1(xd - 5) + ',' + n1(Y(m.depthBore)) + ' H' + n1(X(-m.rEnd)) + '" stroke-width=".7"/></g>';
+  s += tx(xd - 4, (Y(0) + Y(m.depthBore)) / 2, "L " + fmtLen(m.depthBore).num,
+          { size: 9, fill: DRAW.blue, anchor: "end" });
+
+  // wall dimension, part edge → slot floor (or bore, plain style).
+  // Below ~16 px the arrowheads no longer fit between the witness lines, so
+  // flip them to the outside the way a draughtsman would.
+  var yw = bot + 13, wa = left, wb = X(-m.rf);
+  s += '<g stroke="' + DRAW.blue + '" stroke-width=".9" fill="none">';
+  if (wb - wa >= 16){
+    s += '<path d="M' + n1(wa) + ',' + n1(yw) + ' H' + n1(wb) +
+         '" marker-start="url(#arS)" marker-end="url(#ar)"/>';
+  } else {
+    s += '<path d="M' + n1(wa - 14) + ',' + n1(yw) + ' H' + n1(wa) + '" marker-start="url(#arS)"/>' +
+         '<path d="M' + n1(wb + 14) + ',' + n1(yw) + ' H' + n1(wb) + '" marker-start="url(#arS)"/>' +
+         '<path d="M' + n1(wa) + ',' + n1(yw) + ' H' + n1(wb) + '" stroke-width=".7"/>';
+  }
+  s += '</g>';
+  s += tx((left + X(-m.rf)) / 2, yw + 12, "wall " + fmtLen(m.W - m.rf).num,
+          { size: 9, fill: DRAW.blue, anchor: "middle" });
+
+  // feature callouts — anchored to the features, laid out in a text column
+  var at = function(f){ return Y(m.lead1 + (m.depthBore - m.lead1) * f); };
+  var items = [
+    { ax: X((m.rc + m.rm) / 2), ay: Y(m.chamfer / 2),
+      text: "45° chamfer Ø" + fmtLen(m.rc * 2).num },
+    { ax: X((m.rm + m.rEnd) / 2), ay: Y((m.chamfer + Math.min(m.lead1, m.depthBore)) / 2),
+      text: "lead-in " + fmtLen(2 * m.pitch).num + (m.truncated ? " (cut short)" : "") },
+    { ax: X(m.rEnd / 2), ay: Y(m.depthBore + m.cone / 2), text: "45° conical base" }
+  ];
+  if (m.truncated){
+    items.push({ ax: X(m.rEnd), ay: Y(m.depthBore),
+      text: "too shallow for full bore", fill: DRAW.red });
+  } else {
+    items.push({ ax: X(m.rm), ay: at(0.22),
+      text: "thread Ø" + fmtLen(m.rm * 2).num + " · p " + fmtLen(m.pitch).num });
+    items.push({ ax: X(m.rb), ay: at(0.62), text: "bore Ø" + fmtLen(m.rb * 2).num });
+    if (relief) items.push({ ax: X(m.rf), ay: at(0.86),
+      text: "relief floor +" + fmtLen(g.depth).num, fill: DRAW.red });
+  }
+  items.forEach(function(it){ it.y = it.ay; });
+
+  return s + placeCallouts(items, B.y0 + 4, B.y1 + 12);
+}
+
+/* ============================= PLAN ========================== */
+function drawPlan(m, g, k, relief){
+  var P = DRAW.plan, cx = P.cx, cy = P.cy;
+  var rField = m.W * k, rBore = m.rb * k, rMaj = m.rm * k, rCham = m.rc * k;
+  var s = "";
+
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + n1(rField) + '" fill="url(#hatch)" opacity=".55"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + n1(rField) + '" fill="none" stroke="' +
+       DRAW.hair + '" stroke-width="1"/>';
+  s += tx(cx - rField, 24, "PLAN", { size: 10, ls: 1.4, fill: DRAW.grey });
+
+  // chamfer entry + major-Ø reference
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + n1(rCham) + '" fill="none" stroke="' +
+       DRAW.hair + '" stroke-width=".9"/>';
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + n1(rMaj) + '" fill="none" stroke="' +
+       DRAW.grey + '" stroke-width=".9" stroke-dasharray="5 4"/>';
+  // bore
+  s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + n1(rBore) + '" fill="' + DRAW.paper +
+       '" stroke="' + DRAW.ink + '" stroke-width="1.6"/>';
+
+  // three radial relief pockets at 120°, sized from the computed slot.
+  // Each pocket opens onto the bore: the side walls stop exactly where they
+  // meet the bore circle, and the fill closes back along that arc.
+  if (relief){
+    var hw   = Math.min((g.width / 2) * k, rBore * 0.95);
+    var rOut = (m.rb + g.depth) * k;
+    var yIn  = Math.sqrt(Math.max(rBore * rBore - hw * hw, 0));   // wall meets the bore here
+    var walls = 'M' + n1(-hw) + ',' + n1(-yIn) + ' L' + n1(-hw) + ',' + n1(-rOut) +
+                ' L' + n1(hw) + ',' + n1(-rOut) + ' L' + n1(hw) + ',' + n1(-yIn);
+    var fill  = '<path d="' + walls + ' A' + n1(rBore) + ',' + n1(rBore) + ' 0 0 0 ' +
+                n1(-hw) + ',' + n1(-yIn) + ' Z"/>';
+    var edge  = '<path d="' + walls + '"/>';
+    s += '<g transform="translate(' + cx + ',' + cy + ')">';
+    s += '<g fill="' + DRAW.paper + '" stroke="none">' +
+         fill + '<g transform="rotate(120)">' + fill + '</g><g transform="rotate(240)">' + fill + '</g></g>';
+    s += '<g fill="none" stroke="' + DRAW.ink + '" stroke-width="1.4" stroke-linejoin="round">' +
+         edge + '<g transform="rotate(120)">' + edge + '</g><g transform="rotate(240)">' + edge + '</g></g>';
+    s += '</g>';
+  }
+
+  // centre marks
+  var cm = rField + 14;
+  s += '<path d="M' + n1(cx - cm) + ',' + cy + ' H' + n1(cx + cm) + ' M' + cx + ',' +
+       n1(cy - cm) + ' V' + n1(cy + cm) + '" stroke="' + DRAW.blue +
+       '" stroke-width=".9" stroke-dasharray="14 3 3 3" opacity=".85"/>';
+
+  // bore diameter dimension, below
+  var yd = cy + rField + 24;
+  s += '<g stroke="' + DRAW.blue + '" stroke-width=".9" fill="none">' +
+       '<path d="M' + n1(cx - rBore) + ',' + n1(yd) + ' H' + n1(cx + rBore) +
+       '" marker-start="url(#arS)" marker-end="url(#ar)"/>' +
+       '<path d="M' + n1(cx - rBore) + ',' + n1(cy + rBore * 0.7) + ' V' + n1(yd + 4) + '" stroke-width=".6"/>' +
+       '<path d="M' + n1(cx + rBore) + ',' + n1(cy + rBore * 0.7) + ' V' + n1(yd + 4) + '" stroke-width=".6"/></g>';
+  s += tx(cx, yd + 14, "Ø " + fmtLen(g.D_final).num + " " + unitLabel(),
+          { size: 9.5, fill: DRAW.blue, anchor: "middle" });
+
+  if (relief){
+    s += tx(cx - rField, 38, "3 × 120°", { size: 9 });
+    // slot leaders off the 12 o'clock pocket
+    var hw2  = Math.min((g.width / 2) * k, rBore * 0.95);
+    var rOut2 = (m.rb + g.depth) * k;
+    var lx = Math.min(cx + rField + 16, P.tx), ly = Math.max(cy - rField - 6, 40);
+    s += ln(cx + hw2, cy - rOut2 + 1, lx - 4, ly, DRAW.grey, .8);
+    s += tx(lx, ly, "slot " + fmtLen(g.width).num + " w");
+    s += ln(cx + hw2 * 0.5, cy - rBore, lx - 4, ly - 12, DRAW.grey, .8);
+    s += tx(lx, ly - 12, fmtLen(g.depth).num + " deep");
+    s += tx(lx, ly - 24, n1(g.frac * 100) + "% of circ.", { fill: DRAW.grey });
+  }
+  return s;
+}
+
+/* ---- entry point: fit one scale to both views, then draw ---- */
+function drawHole(screw, g){
+  var relief = STATE.holeStyle !== "plain";
+  var m = holeModel(screw, g, relief);
+  var B = DRAW.sec;
+  // isotropic fit: the tightest of the section box and the plan field
+  var k = Math.min((B.x1 - B.x0 - B.gut) / (2 * m.W),
+                   (B.y1 - B.y0) / m.Hp,
+                   DRAW.plan.r / m.W);
+  if (!isFinite(k) || k <= 0){ clearHole(); return; }
+
+  $("secLayer").innerHTML  = drawSection(m, g, k, relief);
+  $("planLayer").innerHTML = drawPlan(m, g, k, relief);
+  $("scaleTag").textContent = unitLabel();
+}
+
+function clearHole(){
+  $("secLayer").innerHTML  = tx(DRAW.sec.x0, DRAW.sec.y0 + 60, "no valid geometry", { fill: DRAW.hair });
+  $("planLayer").innerHTML = "";
+  $("scaleTag").textContent = "—";
+}
+
 function renderGeometry(screw, g){
   $("geomUnitsTag").textContent = unitLabel();
   $("outHole").innerHTML     = cell(g.D_final);
@@ -1333,11 +1510,8 @@ function renderGeometry(screw, g){
   $("outCircPct").innerHTML  = (g.frac * 100).toFixed(1) + '<span class="u">%</span>';
   $("outWall").innerHTML     = cell(g.t_geometric);
 
-  // drawing labels
-  var fb = fmtLen(g.D_final);
-  $("svgBore").textContent  = "Ø " + fb.num;
-  $("svgSlotW").textContent = "slot " + fmtLen(g.width).num + " w";
-  $("svgSlotD").textContent = fmtLen(g.depth).num + " deep";
+  // the drawing is regenerated from the same numbers, at scale
+  drawHole(screw, g);
 
   // §9.3 manufacturer slider marker
   updateMfrMark(screw);
@@ -1393,7 +1567,7 @@ function updateMfrMark(screw){
 function setGeomDashes(){
   ["outHole","outRTD","outChamfer","outLeadin","outSlotW","outSlotDepth","outCircPct","outWall"]
     .forEach(function(id){ $(id).innerHTML = "—"; });
-  $("svgBore").textContent = "Ø —";
+  clearHole();
 }
 function setStrengthLocked(){
   $("lockedstate").hidden = false; $("resultstate").hidden = true;
@@ -1433,7 +1607,7 @@ function serialize(){
     screwType: STATE.screwType, catUnits: STATE.catUnits, screwLabel: STATE.screwLabel,
     strategy: STATE.strategy, pct: STATE.pct, idc_mm: STATE.idc,
     material: STATE.material, le_mm: STATE.le, load: STATE.load, sf: STATE.sf,
-    dispUnits: STATE.dispUnits,
+    dispUnits: STATE.dispUnits, holeStyle: STATE.holeStyle,
     customScrew: STATE.customScrew, customMaterial: STATE.customMaterial,
     snapshot: snapshotValues()
   };
@@ -1451,6 +1625,7 @@ function applyState(o){
   STATE.load        = o.load        || STATE.load;
   STATE.sf          = (o.sf === null || typeof o.sf === "number") ? o.sf : STATE.sf;
   STATE.dispUnits   = o.dispUnits   || STATE.dispUnits;
+  STATE.holeStyle   = o.holeStyle   || STATE.holeStyle;
   STATE.customScrew = o.customScrew || STATE.customScrew;
   STATE.customMaterial = o.customMaterial || STATE.customMaterial;
 
@@ -1506,7 +1681,7 @@ function newSession(){
   applyState({
     screwType: "forming", catUnits: "metric", screwLabel: "M3 × 0.50 — Delta PT type",
     strategy: "form", pct: 75, idc_mm: 0, material: "PLA", le_mm: 6.0,
-    load: "short", sf: null, dispUnits: STATE.dispUnits
+    load: "short", sf: null, dispUnits: STATE.dispUnits, holeStyle: "relief"
   });
 }
 // Title-block session name. Set from the loaded file, cleared on a new session.
@@ -1525,6 +1700,7 @@ function syncControlsFromState(){
   setSeg($("threadAction"), STATE.strategy);
   setSeg($("loadDur"), STATE.load);
   setSeg($("dispUnits"), STATE.dispUnits);
+  setSeg($("styleseg"), STATE.holeStyle);
   populateSizes();
   populateMaterials();
   $("matSel").value = STATE.material;
@@ -1553,10 +1729,10 @@ document.querySelectorAll(".seg").forEach(function(seg){
   seg.addEventListener("click", function(e){
     var b = e.target.closest("button"); if (!b) return;
     setSeg(seg, b.getAttribute("data-val") || "");
-    // legacy hole-style toggle (drawing only, no recompute needed)
+    // hole style changes what is drawn (and where the wall is measured from)
     if (seg.id === "styleseg"){
-      var show = b.dataset.style === "relief";
-      document.querySelectorAll(".reliefonly").forEach(function(g){ g.style.display = show ? "" : "none"; });
+      STATE.holeStyle = b.getAttribute("data-val") || "relief";
+      recompute();
       return;
     }
     handleSeg(seg);
