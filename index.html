@@ -203,8 +203,14 @@ select{cursor:pointer;}
 .band-sim .band-head{border-bottom-color:var(--slate);}
 .band-sim .band-head .num{background:var(--slate);}
 
-.grid-3{display:grid;grid-template-columns:300px minmax(360px,1fr) 300px;gap:14px;align-items:start;}
-.grid-sim{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start;}
+.grid-3{display:grid;grid-template-columns:300px minmax(360px,1fr) 300px;gap:14px;align-items:stretch;}
+.grid-sim{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:stretch;}
+
+/* every column runs the full height of its band; the last panel in a column
+   absorbs the slack so the three columns finish on the same baseline */
+.grid-3>div{display:flex;flex-direction:column;}
+.grid-3>div>.panel{flex:0 0 auto;}
+.grid-3>div>.panel:last-child{flex:1 1 auto;}
 
 .panel{
   background:var(--paper-card);border:1px solid var(--rule);border-radius:2px;
@@ -237,6 +243,10 @@ select{cursor:pointer;}
 .spec td.v .u{font-size:10px;color:var(--ink-light);margin-left:3px;}
 .spec tr.emph td.v{font-weight:700;color:var(--dye);}
 .spec tr.emph td.k{color:var(--ink);}
+/* readout table that owns the whole panel: rows share the leftover height
+   instead of leaving a block of dead paper at the bottom */
+.col-out>.panel{display:flex;flex-direction:column;}
+.spec-fill{flex:1 1 auto;}
 .spec-sub{
   font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;
   color:var(--ink-light);padding-top:12px !important;padding-bottom:3px !important;
@@ -247,9 +257,14 @@ select{cursor:pointer;}
    ============================================================ */
 .drawing{
   background:#FBFBF9;border:1px solid var(--rule-hair);border-radius:2px;
-  padding:4px;margin-bottom:10px;
+  padding:4px;margin-bottom:0;
 }
 .drawing svg{display:block;width:100%;height:auto;}
+/* the drawing panel is column 2 of band 01: it stretches to the tallest
+   column and the paper area takes whatever height is left over */
+.col-draw>.panel{display:flex;flex-direction:column;}
+.col-draw .drawing{flex:1 1 auto;min-height:200px;display:flex;}
+.col-draw .drawing svg{height:100%;width:100%;}
 .view-tabs{display:flex;gap:0;margin-bottom:10px;}
 
 /* ============================================================
@@ -313,12 +328,20 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 /* ============================================================
    SIMULATION BAND
    ============================================================ */
-.panel-sim{background:#EDEEEA;}
+.panel-sim{background:#EDEEEA;display:flex;flex-direction:column;}
 .panel-sim .panel-head{color:var(--slate);}
+/* footnote-style message sits on the panel floor so all three sim columns
+   close at the same line */
+.panel-sim .msg-foot{margin:12px 0 0;margin-top:auto;}
 .locked{
   border:1px dashed var(--rule);border-radius:2px;padding:26px 18px;text-align:center;
   color:var(--ink-mid);
+  flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
 }
+.locked[hidden]{display:none;}
+#resultstate{flex:1 1 auto;display:flex;flex-direction:column;}
+#resultstate[hidden]{display:none;}
+#strengthwarn{margin-top:auto;}
 .locked .big{
   font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
   color:var(--ink);margin-bottom:5px;
@@ -391,7 +414,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 <header class="titleblock">
   <div class="tb-ident">
     <h1>Screw Hole Calculator</h1>
-    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.3.0</div>
+    <div class="sub">SELF-THREADING FASTENERS IN FDM · REV 0.3.1</div>
   </div>
   <div class="tb-meta">
     <div class="tb-cell"><label>Session</label><div class="val" id="sessionName">untitled</div></div>
@@ -548,10 +571,10 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
     </div>
 
     <!-- ---- COL 3: OUTPUT ---- -->
-    <div>
+    <div class="col-out">
       <div class="panel">
         <div class="panel-head">Recommended geometry <span class="tag" id="geomUnitsTag">mm</span></div>
-        <table class="spec">
+        <table class="spec spec-fill">
           <tr class="emph"><td class="k">Hole diameter</td><td class="v" id="outHole">2.554<span class="u">mm</span></td></tr>
           <tr><td class="k">Radial thread depth</td><td class="v" id="outRTD">0.300<span class="u">mm</span></td></tr>
           <tr><td class="k">Chamfer diameter</td><td class="v" id="outChamfer">3.125<span class="u">mm</span></td></tr>
@@ -665,7 +688,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
           </div>
         </div>
 
-        <div id="strengthwarn" style="margin-top:12px"></div>
+        <div id="strengthwarn"></div>
       </div>
     </div>
 
@@ -680,7 +703,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
         <tr class="emph"><td class="k">Required wall</td><td class="v" id="wallReq" style="color:var(--ink-light)">—</td></tr>
         <tr><td class="k">Shear strength used</td><td class="v" id="wallShear" style="color:var(--ink-light)">—</td></tr>
       </table>
-      <div class="msg msg-info" style="margin:12px 0 0">
+      <div class="msg msg-info msg-foot">
         <span>Wall is measured from the relief slot floor, not the thread crest. The slot is the deeper cut, so it sets the boundary.</span>
       </div>
     </div>
@@ -718,7 +741,7 @@ input[type=range]:focus-visible{outline:2px solid var(--dye);outline-offset:4px;
 
 var MM_PER_IN = 25.4;
 var PSI_PER_MPA = 145.0377;
-var APP_VERSION = "0.3.0";
+var APP_VERSION = "0.3.1";
 
 /* ------------------------------------------------------------
    §11 / §4.2  Externalised, versioned data table.
